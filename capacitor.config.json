@@ -1,0 +1,6 @@
+{
+  "appId": "com.gymmaster.app",
+  "appName": "GYM MASTER",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
