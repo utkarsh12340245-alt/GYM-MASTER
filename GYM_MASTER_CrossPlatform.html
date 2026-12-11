@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GYM MASTER — Gym Management</title>
+<style>
+:root{--bg:#090a0c;--panel:#121419;--panel2:#191c22;--gold:#e2b85b;--gold2:#f4d78f;--muted:#8b909b;--line:#292d35;--green:#6bd49a;--red:#f07878}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#332713 0%,#111216 38%,#090a0c 72%);color:#f5f2e9;font:14px/1.5 "Segoe UI",Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.sidebar{background:rgba(9,10,12,.92);border-right:1px solid #29251c;padding:26px 17px;display:flex;flex-direction:column;gap:25px;backdrop-filter:blur(16px)}
+.brand{padding:7px 12px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}.brandmark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#f3d68e,#9b6b20);display:grid;place-items:center;color:#16120a;font-size:23px;font-weight:900;box-shadow:0 5px 25px #c2933540}.brand b{display:block;font-size:19px;letter-spacing:2px;color:var(--gold2)}.brand span{font-size:9px;letter-spacing:2.5px;color:var(--muted)}
+.navlabel{font-size:9px;letter-spacing:2.4px;color:#666d79;padding:0 12px;margin:4px 0 9px}
+.nav{display:grid;gap:6px}.nav button{background:transparent;border:1px solid transparent;color:#aeb3bd;text-align:left;padding:12px 13px;border-radius:11px;display:flex;gap:13px;align-items:center;transition:.2s}.nav button.active,.nav button:hover{background:linear-gradient(100deg,#322817,#1e1b16);border-color:#5a4828;color:var(--gold2);box-shadow:inset 3px 0 var(--gold)}.nav .ico{width:20px;text-align:center;font-size:17px;color:var(--gold)}
+.sidefoot{margin-top:auto;color:#717783;font-size:10px;padding:13px 10px;border-top:1px solid var(--line);line-height:1.8}
+.main{min-width:0;padding:30px 36px 55px;max-width:1600px;width:100%;margin:auto}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:27px;gap:16px}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:2.7px;text-transform:uppercase;font-weight:700}.topbar h1{font-size:29px;letter-spacing:-.7px;margin:4px 0 0}.date{color:var(--muted);font-size:12px;background:#17191e;border:1px solid var(--line);padding:9px 13px;border-radius:10px}
+.page{display:none}.page.active{display:block}.hero{position:relative;overflow:hidden;border:1px solid #594622;border-radius:18px;padding:25px 27px;margin-bottom:19px;background:linear-gradient(110deg,#302515 0%,#191714 52%,#17191e 100%);box-shadow:0 15px 40px #0005}.hero:after{content:"✦";position:absolute;right:7%;top:-35px;font-size:190px;color:#e3b95712;transform:rotate(18deg)}.hero small{color:var(--gold2);letter-spacing:2px;font-size:10px;font-weight:700}.hero h2{font-size:25px;margin:7px 0 4px;max-width:550px}.hero p{color:#b9b4a7;margin:0 0 17px;max-width:550px;font-size:12px}.hero .btn{position:relative;z-index:1}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:19px}
+.card,.panel{background:linear-gradient(145deg,#171a20,#111318);border:1px solid #292e37;border-radius:15px;padding:19px;box-shadow:0 10px 30px #0002}.card{position:relative;overflow:hidden}.card:after{content:"";position:absolute;width:90px;height:90px;border:1px solid #d9b45a20;border-radius:50%;right:-35px;top:-40px;box-shadow:0 0 0 12px #d9b45a08,0 0 0 25px #d9b45a05}.stat-title{color:#9299a5;font-size:10px;letter-spacing:1.5px;font-weight:700}.stat{font-size:27px;font-weight:750;margin:8px 0 2px;letter-spacing:-.6px}.stat-note{font-size:11px;color:var(--gold)}.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}.panel h3{margin:0 0 16px;font-size:14px;letter-spacing:.2px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.panel-head h3{margin:0}
+.btn{border:1px solid #e0b858;background:linear-gradient(135deg,#f0cf7b,#b7832d);color:#17130a;font-weight:750;padding:10px 16px;border-radius:9px;box-shadow:0 5px 18px #c2923530;transition:.18s}.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}.btn.secondary{background:#20242b;border-color:#363c46;color:#e7e8eb;box-shadow:none}.btn.danger{background:#392020;border-color:#754040;color:#ffb4b4}.btn.small{padding:6px 10px;font-size:11px}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:#7f8793;font-size:9px;text-transform:uppercase;letter-spacing:1.3px;padding:11px 9px;border-bottom:1px solid #303540}td{padding:13px 9px;border-bottom:1px solid #252a32;font-size:12px}tr:last-child td{border-bottom:0}tbody tr:hover{background:#ffffff06}.muted{color:var(--muted)}.pill{display:inline-block;padding:4px 9px;border-radius:20px;font-size:10px;background:#292929;color:#ddd}.pill.good{background:#163526;color:#8de0aa}.pill.warn{background:#382d18;color:#f0cd79}.pill.bad{background:#3a2020;color:#f29a9a}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}.toolbar input,.toolbar select,.field input,.field select{background:#0d0f13;border:1px solid #353b46;color:#eee;padding:10px 12px;border-radius:9px;min-width:0;outline:none}.toolbar input:focus,.field input:focus,.field select:focus{border-color:var(--gold)}.toolbar input{flex:1;min-width:180px}
+.field{display:grid;gap:6px;margin-bottom:13px}.field label{font-size:11px;color:#a8aeb8}.field input,.field select{width:100%}
+.modal-back{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:20px;z-index:5;backdrop-filter:blur(7px)}.modal-back.show{display:flex}.modal{width:min(520px,100%);background:#171a20;border:1px solid #80652f;border-radius:17px;padding:23px;max-height:90vh;overflow:auto;box-shadow:0 25px 90px #0009}.modal h2{margin:0 0 18px;color:var(--gold2)}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.empty{text-align:center;color:#858b96;padding:32px}.barrow{display:grid;grid-template-columns:95px 1fr 30px;gap:10px;align-items:center;margin:15px 0;font-size:11px;color:#aab0ba}.bar{height:8px;background:#30343d;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#a77a2b,#f1d27c);border-radius:9px}
+.quick{display:flex;gap:9px;flex-wrap:wrap}.notice{padding:12px 15px;border:1px solid #514324;background:#241f15;border-radius:10px;color:#e5c879;font-size:12px;margin-bottom:16px}
+footer{margin-top:30px;color:#626975;font-size:10px}
+@media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{padding:12px;gap:10px}.brand{padding:8px;border:0}.nav{display:flex;overflow:auto}.navlabel,.sidefoot{display:none}.nav button{white-space:nowrap;padding:9px}.main{padding:20px 14px}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media(max-width:480px){.cards{grid-template-columns:1fr 1fr}.stat{font-size:22px}.topbar h1{font-size:21px}.hero h2{font-size:21px}}
+
+/* Analytics dashboard inspired by the supplied black-and-gold reference */
+.dash-welcome{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:0 0 19px;padding:0 2px}
+.dash-welcome h2{font-size:23px;margin:4px 0 2px;letter-spacing:-.4px}.dash-welcome p{margin:0;color:#858b96;font-size:12px}.dash-actions{display:flex;gap:8px;flex-wrap:wrap}
+.dash-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:13px}
+.metric-panel{position:relative;overflow:hidden;min-height:130px;background:linear-gradient(145deg,#1b1d22,#14161b);border:1px solid #2b2e35;border-radius:12px;padding:15px 16px}
+.metric-top{display:flex;justify-content:space-between;align-items:center;color:#9298a2;font-size:9px;letter-spacing:1.3px;font-weight:700}.metric-icon{display:grid;place-items:center;width:26px;height:26px;border:1px solid #725b2f;border-radius:8px;color:#e4bd65;background:#3b301b;font-size:14px}
+.metric-value{font-size:25px;font-weight:750;letter-spacing:-.5px;margin:9px 0 2px;color:#f2f0e9}.metric-foot{font-size:10px;color:#9298a2;display:flex;align-items:center;gap:6px}.gold-dot{width:6px;height:6px;border-radius:50%;background:#e0b653;display:inline-block}
+.sparkline{position:absolute;right:10px;bottom:9px;width:42%;height:30px;opacity:.8}.sparkline svg{width:100%;height:100%;overflow:visible}.sparkline path{fill:none;stroke:#c79d48;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.analytics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.chart-panel{min-width:0;min-height:220px;background:linear-gradient(145deg,#1b1d22,#14161b);border:1px solid #2b2e35;border-radius:12px;padding:16px;overflow:hidden}
+.chart-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.chart-heading h3{font-size:12px;margin:0 0 3px;color:#f0eee8}.chart-heading small{font-size:9px;color:#858b96}.chart-menu{font-size:13px;letter-spacing:2px;color:#777d87}
+.donut-layout{display:flex;align-items:center;justify-content:space-around;gap:12px;min-height:155px}.donut{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#e3b958 0 55%,#8d6b32 55% 80%,#51452f 80% 100%);position:relative;flex-shrink:0}.donut:before{content:"";position:absolute;inset:13px;border-radius:50%;background:#17191e}.donut>div{position:relative;text-align:center}.donut b{display:block;font-size:22px}.donut small{font-size:8px;color:#9298a2;letter-spacing:1px}.legend{display:grid;gap:11px;min-width:85px}.legend-item{display:grid;grid-template-columns:8px 1fr;gap:7px;align-items:center;color:#aeb3bb;font-size:9px}.legend-item i{width:7px;height:7px;border-radius:2px;background:#dfb653}.legend-item b{display:block;color:#eee;font-size:10px}
+.chart-total{font-size:23px;font-weight:750;margin:13px 0 0}.chart-subtitle{font-size:9px;color:#858b96;margin-bottom:8px}
+.bar-chart{height:125px;display:flex;align-items:flex-end;justify-content:space-around;gap:9px;padding:8px 3px 0;border-bottom:1px solid #343840;background:repeating-linear-gradient(to bottom,transparent 0,transparent 29px,#ffffff08 30px)}.bar-col{height:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0}.bar-col i{display:block;width:min(25px,75%);border-radius:4px 4px 0 0;background:linear-gradient(180deg,#f0cd75,#9d7028);min-height:3px}.bar-col span{font-size:8px;color:#818792;white-space:nowrap}
+.line-chart{height:125px;margin-top:7px}.line-chart svg{width:100%;height:100%;overflow:visible}.line-chart .gridline{stroke:#ffffff12;stroke-width:1}.line-chart .trend{fill:none;stroke:#e2b85b;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.line-chart circle{fill:#f2d17b;stroke:#1a1c21;stroke-width:2}
+.status-summary{display:flex;justify-content:space-between;align-items:end;margin:26px 0 13px}.status-summary strong{font-size:26px}.status-summary span{font-size:10px;color:#9298a2}.status-track{height:13px;border-radius:20px;background:#343840;overflow:hidden;display:flex}.status-track i{background:linear-gradient(90deg,#d4a747,#f0cf7b);height:100%;display:block}.status-caption{display:flex;justify-content:space-between;color:#858b96;font-size:9px;margin-top:8px}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}.quick-grid button{background:#20232a;border:1px solid #343943;color:#cbd0d8;border-radius:9px;padding:11px 9px;text-align:left;display:flex;align-items:center;gap:9px;font-size:9px}.quick-grid button:hover{border-color:#9b793b;background:#29251d}.quick-grid b{width:25px;height:25px;border-radius:7px;background:#3a301d;color:#e6bd62;display:grid;place-items:center;font-size:13px}.recent-panel{margin-top:12px}
+@media(max-width:1150px){.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.dash-welcome{align-items:flex-start;flex-direction:column}.analytics-grid{grid-template-columns:1fr}.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric-value{font-size:21px}.chart-panel{min-height:205px}}
+@media(max-width:390px){.dash-grid{grid-template-columns:1fr}.dash-actions{width:100%}.dash-actions button{flex:1}}
+
+
+/* Unified premium styling for all management sections */
+.page:not(#dashboard)>.panel{background:linear-gradient(145deg,#191c22,#121419);border:1px solid #303540;border-radius:15px;padding:21px;box-shadow:0 12px 32px #0003}
+.page:not(#dashboard)>.panel>.panel-head{padding-bottom:14px;border-bottom:1px solid #2a2f38;margin-bottom:16px}
+.page:not(#dashboard) .panel-head h3{font-size:14px;letter-spacing:.3px}
+.page:not(#dashboard) .toolbar{padding:2px 0 7px}
+.page:not(#dashboard) table{border-collapse:separate;border-spacing:0}
+.page:not(#dashboard) th{background:#1b1e25;padding:13px 11px;color:#a3a9b3}
+.page:not(#dashboard) th:first-child{border-radius:8px 0 0 8px}
+.page:not(#dashboard) th:last-child{border-radius:0 8px 8px 0}
+.page:not(#dashboard) td{padding:14px 11px;vertical-align:middle}
+.page:not(#dashboard) tbody tr{transition:background .16s}
+.page:not(#dashboard) tbody tr:hover{background:#25231d}
+.page:not(#dashboard) .empty{border:1px dashed #3b414b;border-radius:11px;margin-top:8px;background:#15181e}
+.page:not(#dashboard) .toolbar input,.page:not(#dashboard) .toolbar select{min-height:40px}
+.page:not(#dashboard) .toolbar input::placeholder{color:#747b86}
+#membersTable td:first-child b,#trainersTable td:first-child b,#plansTable td:first-child b{color:#f0d28a}
+#paymentsTable td:nth-child(3),#expensesTable td:last-child{color:#e7c36f;font-weight:700}
+.page:not(#dashboard) .btn.secondary{border-color:#414751}
+.page:not(#dashboard) .btn.secondary:hover{border-color:#9d7b3d;color:#f1d48d}
+.page:not(#dashboard) .btn:not(.secondary){padding:10px 15px}
+.management-hint{display:flex;align-items:center;gap:9px;color:#939aa5;font-size:11px;margin:0 0 15px;padding:10px 12px;background:#171a20;border:1px solid #2b3039;border-radius:9px}
+.management-hint b{color:#e5c16b;font-weight:600}
+.page:not(#dashboard) .toolbar select{min-width:150px}
+.page:not(#dashboard) .panel-head .btn{white-space:nowrap}
+@media(max-width:650px){.page:not(#dashboard)>.panel{padding:14px}.page:not(#dashboard) .panel-head{align-items:flex-start}.page:not(#dashboard) .panel-head h3{padding-top:8px}.page:not(#dashboard) td{padding:11px 9px}.page:not(#dashboard) th{padding:10px 9px}}
+
+
+.profile-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#39301e;border:1px solid #8d7136;display:inline-grid;place-items:center;color:#e6c36e;font-weight:700;vertical-align:middle;margin-right:8px}
+.profile-upload{display:flex;align-items:center;gap:12px;padding:12px;border:1px dashed #5a4a2b;border-radius:10px;background:#17191e;margin:4px 0 14px}
+.profile-upload input{max-width:220px;color:#aeb3bd;font-size:11px}
+.member-card-preview{background:linear-gradient(120deg,#171a20,#282116);border:1px solid #b18a42;border-radius:16px;padding:20px;color:#f5e8c4;display:grid;grid-template-columns:1fr auto;gap:14px;max-width:560px;margin:0 auto;box-shadow:0 12px 35px #0007}
+.member-card-preview .card-brand{font-size:10px;letter-spacing:3px;color:#e7c16c;font-weight:800}.member-card-preview h2{font-size:20px;margin:15px 0 2px;color:#fff}.member-card-preview .card-meta{font-size:10px;color:#c0b69f;line-height:1.8}.member-card-preview img.member-card-photo{width:66px;height:66px;object-fit:cover;border-radius:10px;border:1px solid #b58d45}.member-card-preview .qr-wrap{background:#fff;padding:6px;border-radius:6px;width:88px;height:88px;display:grid;place-items:center}.member-card-preview .qr-wrap img,.member-card-preview .qr-wrap canvas{max-width:76px!important;max-height:76px!important}.card-foot{grid-column:1/-1;border-top:1px solid #6e562d;padding-top:9px;font-size:9px;color:#d3bd8c;display:flex;justify-content:space-between;gap:8px}
+.scanner-panel{display:grid;grid-template-columns:minmax(220px,360px) minmax(170px,1fr);gap:14px;align-items:center;padding:14px;background:#171a20;border:1px solid #343943;border-radius:11px;margin-bottom:15px}.scanner-panel video{width:100%!important;max-width:100%;border-radius:9px;background:#050505}.scanner-panel #qrReader{width:100%;max-width:360px;min-height:220px;overflow:hidden;border-radius:9px}.scanner-status{font-size:12px;color:#aab0ba;min-width:170px}.scanner-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.scanner-tools select{background:#0d0f13;border:1px solid #353b46;color:#eee;padding:8px;border-radius:8px;max-width:100%}@media(max-width:600px){.scanner-panel{grid-template-columns:1fr}.scanner-panel #qrReader{max-width:100%}}
+.trainer-card{display:flex;align-items:center;gap:10px}.trainer-card .profile-avatar{width:40px;height:40px}
+@media print{body *{visibility:hidden!important}.member-card-preview,.member-card-preview *{visibility:visible!important}.member-card-preview{position:absolute;left:0;top:0;width:85mm;box-shadow:none}}
+
+
+.auth-screen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 5%,#3b2b13 0%,#15161a 42%,#08090b 100%)}
+.auth-card{width:min(420px,100%);background:linear-gradient(145deg,#1c1e24,#111318);border:1px solid #765d2d;border-radius:20px;padding:28px;box-shadow:0 28px 100px #000b}
+.auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:25px}.auth-brand .brandmark{width:48px;height:48px}.auth-brand b{display:block;color:#f0d28a;letter-spacing:2px;font-size:19px}.auth-brand small{font-size:9px;letter-spacing:2px;color:#89909b}
+.auth-card h2{margin:0 0 6px;font-size:22px}.auth-card>p{margin:0 0 20px;color:#969da8;font-size:12px}.auth-card .field{margin-bottom:14px}.auth-card .btn{width:100%;margin-top:7px}.auth-note{font-size:10px;color:#858b96;line-height:1.6;margin-top:16px}
+.auth-error{color:#ff9d9d;font-size:11px;min-height:17px;margin:8px 0}
+.user-chip{font-size:10px;color:#d9bd79;border:1px solid #594a2b;border-radius:20px;padding:7px 10px;white-space:nowrap}
+.backup-status{font-size:11px;color:#d8bd79;margin-top:12px;min-height:16px}
+
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+<div class="auth-screen" id="authScreen">
+ <div class="auth-card">
+  <div class="auth-brand"><div class="brandmark">G</div><div><b>GYM MASTER</b><small>ELITE MANAGEMENT</small></div></div>
+  <h2 id="authTitle">Welcome back</h2><p id="authSubtitle">Sign in to open your gym workspace.</p>
+  <div id="authFields"></div><div class="auth-error" id="authError"></div>
+  <button class="btn" id="authAction" onclick="submitAuth()">Sign in</button>
+  <button class="btn secondary" id="forgotAuth" style="width:100%;margin-top:10px" onclick="resetForgottenPassword()">Forgot password? Reset login</button>
+  <div class="auth-note">This is a local device access lock. It is not a replacement for secure server-based authentication. Your records remain in this browser.</div>
+ </div>
+</div>
+<div class="app" id="gymApp" style="display:none">
+<aside class="sidebar">
+ <div class="brand"><div class="brandmark">G</div><div><b>GYM MASTER</b><span>ELITE MANAGEMENT</span></div></div>
+ <div><div class="navlabel">WORKSPACE</div><nav class="nav">
+ <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
+ <button data-page="members"><span class="ico">♙</span>Members</button>
+ <button data-page="attendance"><span class="ico">✓</span>Attendance</button>
+ <button data-page="payments"><span class="ico">₹</span>Payments</button>
+ <button data-page="trainers"><span class="ico">♟</span>Trainers</button>
+ <button data-page="plans"><span class="ico">◇</span>Membership plans</button>
+ <button data-page="expenses"><span class="ico">↗</span>Expenses</button>
+ <button data-page="reports"><span class="ico">▤</span>Reports</button>
+ <button data-page="settings"><span class="ico">⚙</span>Settings & Backup</button>
+ </nav></div>
+ <div class="sidefoot">LOCAL WORKSPACE · DATA SAVED ON THIS DEVICE</div>
+</aside>
+<main class="main">
+ <div class="topbar"><div><div class="eyebrow">GYM MANAGEMENT SUITE</div><h1 id="pageTitle">Dashboard</h1></div><div class="date" id="today"></div></div>
+ <section class="page active" id="dashboard">
+  <div class="dash-welcome"><div><div class="eyebrow">OVERVIEW / TODAY</div><h2>Gym analytics</h2><p>Here’s what’s happening at your gym today.</p></div><div class="dash-actions"><button class="btn secondary" onclick="openAttendance()">＋ Attendance</button><button class="btn" onclick="openMember()">＋ New member</button></div></div>
+  <div class="dash-grid">
+   <div class="metric-panel"><div class="metric-top"><span>MEMBERS</span><span class="metric-icon">♙</span></div><div class="metric-value" id="dashMembers">0</div><div class="metric-foot"><span class="gold-dot"></span><span id="dashActive">0 active members</span></div><div class="sparkline"><svg viewBox="0 0 180 34"><path d="M0 27 L22 23 L44 25 L66 12 L88 17 L110 9 L132 14 L154 4 L180 7" /></svg></div></div>
+   <div class="metric-panel"><div class="metric-top"><span>COLLECTED REVENUE</span><span class="metric-icon">₹</span></div><div class="metric-value" id="dashRevenue">₹0</div><div class="metric-foot"><span class="gold-dot"></span>All recorded payments</div><div class="sparkline"><svg viewBox="0 0 180 34"><path d="M0 29 L22 25 L44 27 L66 18 L88 20 L110 11 L132 16 L154 5 L180 2" /></svg></div></div>
+   <div class="metric-panel"><div class="metric-top"><span>ATTENDANCE TODAY</span><span class="metric-icon">✓</span></div><div class="metric-value" id="dashAttendance">0</div><div class="metric-foot"><span class="gold-dot"></span>Check-ins recorded today</div><div class="sparkline"><svg viewBox="0 0 180 34"><path d="M0 28 L22 22 L44 25 L66 14 L88 18 L110 8 L132 14 L154 7 L180 3" /></svg></div></div>
+   <div class="metric-panel"><div class="metric-top"><span>NET BALANCE</span><span class="metric-icon">◈</span></div><div class="metric-value" id="dashNet">₹0</div><div class="metric-foot"><span class="gold-dot"></span>Revenue less expenses</div><div class="sparkline"><svg viewBox="0 0 180 34"><path d="M0 27 L22 25 L44 19 L66 22 L88 13 L110 17 L132 9 L154 8 L180 2" /></svg></div></div>
+  </div>
+  <div class="analytics-grid">
+   <div class="chart-panel"><div class="chart-heading"><div><h3>Membership distribution</h3><small>Active members by plan</small></div><span class="chart-menu">•••</span></div><div class="donut-layout"><div class="donut" id="membershipDonut"><div><b id="donutTotal">0</b><small>MEMBERS</small></div></div><div class="legend" id="membershipLegend"></div></div></div>
+   <div class="chart-panel"><div class="chart-heading"><div><h3>Revenue overview</h3><small>Payments recorded by month</small></div><span class="chart-menu">•••</span></div><div class="chart-total" id="revenueTotal">₹0</div><div class="chart-subtitle">Total collected</div><div class="bar-chart" id="revenueBars"></div></div>
+   <div class="chart-panel"><div class="chart-heading"><div><h3>Member growth</h3><small>New registrations over time</small></div><span class="chart-menu">•••</span></div><div class="chart-total" id="growthTotal">0</div><div class="chart-subtitle">Total registered members</div><div class="line-chart" id="growthChart"></div></div>
+   <div class="chart-panel"><div class="chart-heading"><div><h3>Attendance activity</h3><small>Daily check-ins this week</small></div><span class="chart-menu">•••</span></div><div class="chart-total" id="attendanceTotal">0</div><div class="chart-subtitle">Total check-ins</div><div class="bar-chart attendance-bars" id="attendanceBars"></div></div>
+   <div class="chart-panel"><div class="chart-heading"><div><h3>Membership status</h3><small>Current member status</small></div><span class="chart-menu">•••</span></div><div class="status-summary" id="statusSummary"></div><div class="status-track" id="statusTrack"></div><div class="status-caption"><span>Active</span><span>Expired</span></div></div>
+   <div class="chart-panel"><div class="chart-heading"><div><h3>Quick actions</h3><small>Common gym operations</small></div><span class="chart-menu">•••</span></div><div class="quick-grid"><button onclick="openPayment()"><b>₹</b><span>Record payment</span></button><button onclick="openTrainer()"><b>♟</b><span>Add trainer</span></button><button onclick="openExpense()"><b>↗</b><span>Add expense</span></button><button onclick="showPage('reports')"><b>▤</b><span>View reports</span></button></div></div>
+  </div>
+  <div class="panel recent-panel"><div class="panel-head"><h3>Recent members</h3><button class="btn small secondary" onclick="showPage('members')">View all members →</button></div><div id="recentMembers"></div></div>
+ </section>
+ <section class="page" id="members"><div class="management-hint">♙ <span><b>Member management</b> · Register members, monitor membership status and find member records.</span></div><div class="panel"><div class="panel-head"><h3>Member directory</h3><button class="btn" onclick="openMember()">＋ Add member</button></div><div class="toolbar"><input id="memberSearch" placeholder="Search name, phone or email..." oninput="renderMembers()"><select id="memberFilter" onchange="renderMembers()"><option value="all">All members</option><option value="active">Active</option><option value="expired">Expired</option></select></div><div id="membersTable"></div></div></section>
+ <section class="page" id="attendance"><div class="management-hint">✓ <span><b>Daily check-ins</b> · Scan a member card QR code or record attendance manually.</span></div><div class="panel"><div class="panel-head"><h3>QR check-in station</h3><div class="quick"><button class="btn secondary small" onclick="startQRScanner()">▦ Start scanner</button><button class="btn secondary small" onclick="stopQRScanner()">Stop</button></div></div><div class="scanner-panel"><div><div id="qrReader"></div><div class="scanner-tools"><select id="qrCameraSelect" aria-label="Choose camera" style="display:none"></select><button class="btn secondary small" onclick="switchQRCamera()" id="qrSwitch" style="display:none">Switch camera</button></div></div><div class="scanner-status" id="qrStatus">Ready to scan. On PC, allow webcam access; on Android, allow camera access. Browser use requires HTTPS or localhost. Manual attendance is also available.</div></div><div class="panel-head"><h3>Attendance register</h3><button class="btn" onclick="openAttendance()">＋ Mark attendance</button></div><div class="toolbar"><input type="date" id="attendanceDate" onchange="renderAttendance()"></div><div id="attendanceTable"></div></div></section>
+ <section class="page" id="payments"><div class="management-hint">₹ <span><b>Payment ledger</b> · Keep a clear record of member payments and payment methods.</span></div><div class="panel"><div class="panel-head"><h3>Payment records</h3><button class="btn" onclick="openPayment()">＋ Record payment</button></div><div id="paymentsTable"></div></div></section>
+ <section class="page" id="trainers"><div class="management-hint">♟ <span><b>Trainer management</b> · Maintain trainer contact, speciality and pay details.</span></div><div class="panel"><div class="panel-head"><h3>Trainer directory</h3><button class="btn" onclick="openTrainer()">＋ Add trainer</button></div><div id="trainersTable"></div></div></section>
+ <section class="page" id="plans"><div class="management-hint">◇ <span><b>Membership products</b> · Set plan durations and prices for your gym.</span></div><div class="panel"><div class="panel-head"><h3>Membership plans</h3><button class="btn" onclick="openPlan()">＋ Add plan</button></div><div id="plansTable"></div></div></section>
+ <section class="page" id="expenses"><div class="management-hint">↗ <span><b>Expense tracking</b> · Record operating costs to understand your net balance.</span></div><div class="panel"><div class="panel-head"><h3>Expense tracker</h3><button class="btn" onclick="openExpense()">＋ Add expense</button></div><div id="expensesTable"></div></div></section>
+ <section class="page" id="reports"><div class="management-hint">▤ <span><b>Business reports</b> · Review recorded collections, expenses and membership activity.</span></div><div class="cards" id="reportStats"></div><div class="panel"><div class="panel-head"><h3>Business records</h3><button class="btn secondary" onclick="exportCSV()">Export members CSV</button></div><p class="muted">Use these totals to review gym activity. Financial totals include payments and expenses recorded in this device.</p><div id="reportDetails"></div></div></section>
+ <section class="page" id="settings"><div class="management-hint">⚙ <span><b>Security & data tools</b> · Manage local staff access and protect your gym records with backups.</span></div>
+  <div class="grid2">
+   <div class="panel"><div class="panel-head"><h3>Staff accounts</h3><button class="btn" onclick="openStaff()">＋ Add staff</button></div><p class="muted">Create local accounts for staff who use this computer. Staff can manage daily gym records; only the administrator can manage accounts and backups.</p><div id="staffTable"></div></div>
+   <div class="panel"><div class="panel-head"><h3>Database backup</h3><span class="pill good">On this device</span></div><p class="muted">Export all members, photos, trainers, plans, payments, attendance and expenses into one backup file.</p><div class="quick"><button class="btn" onclick="exportBackup()">↓ Download full backup</button><button class="btn secondary" onclick="$('backupFile').click()">↑ Restore backup</button><input id="backupFile" type="file" accept=".json,application/json" hidden onchange="importBackup(this)"></div><p class="muted" style="font-size:10px;margin-top:14px">Restoring replaces the records currently stored in this browser. Export a backup first.</p></div>
+  </div>
+  <div class="panel" style="margin-top:15px"><div class="panel-head"><h3>Current session</h3><span class="pill" id="sessionRole">ADMIN</span></div><p id="sessionName" class="muted">Signed in</p><div class="quick"><button class="btn secondary" onclick="lockApp()">Lock application</button></div></div>
+  <div class="panel" style="margin-top:15px;border-color:#8b5b3d"><div class="panel-head"><h3>Reset login accounts</h3><span class="pill bad">Account reset</span></div><p class="muted">Remove every local admin and staff login, then return to the first-time setup screen so you can create a new administrator. Your members, payments, trainers, plans, attendance and expenses are kept.</p><button class="btn danger" onclick="resetLoginAccounts()">Reset all login accounts</button></div>
+ </section>
+ <footer>GYM MASTER · Version 2.4 · Your records are stored locally in this browser on this device. Export backups regularly.</footer>
+</main>
+</div>
+<div class="modal-back" id="modalBack" onclick="if(event.target===this)closeModal()"><div class="modal"><h2 id="modalTitle">Add record</h2><div id="modalBody"></div><div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn" id="modalSave">Save record</button></div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date().toISOString().slice(0,10);
+$('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('attendanceDate').value=today;
+const load=(k,d=[])=>{try{return JSON.parse(localStorage.getItem('gm_'+k))||d}catch{return d}};
+const save=(k,v)=>localStorage.setItem('gm_'+k,JSON.stringify(v));
+let members=load('members'),payments=load('payments'),attendance=load('attendance'),trainers=load('trainers'),plans=load('plans',[{id:1,name:'Monthly',duration:30,price:1200},{id:2,name:'Quarterly',duration:90,price:3000},{id:3,name:'Annual',duration:365,price:10000}]),expenses=load('expenses');
+function persist(){try{save('members',members);save('payments',payments);save('attendance',attendance);save('trainers',trainers);save('plans',plans);save('expenses',expenses);renderAll()}catch(e){alert('Could not save data in this browser. Storage may be full or disabled. Export a backup and free browser storage.');console.error(e)}}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function active(m){return m.endDate>=today}
+function status(m){return active(m)?'<span class="pill good">Active</span>':'<span class="pill bad">Expired</span>'}
+function table(headers,rows){if(!rows.length)return '<div class="empty">No records yet. Add your first record to get started.</div>';return '<div style="overflow:auto"><table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('pageTitle').textContent=({dashboard:'Dashboard',members:'Members',attendance:'Attendance',payments:'Payments',trainers:'Trainers',plans:'Membership plans',expenses:'Expenses',reports:'Reports',settings:'Settings & Backup'})[p];renderAll()}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+function renderDashboard(){
+ const income=payments.reduce((a,p)=>a+ +p.amount,0),out=expenses.reduce((a,e)=>a+ +e.amount,0),act=members.filter(active).length,exp=members.length-act;
+ $('dashMembers').textContent=members.length;
+ $('dashActive').textContent=act+' active members';
+ $('dashRevenue').textContent=money(income);
+ $('dashAttendance').textContent=attendance.filter(a=>a.date===today).length;
+ $('dashNet').textContent=money(income-out);
+ $('donutTotal').textContent=act;
+ $('revenueTotal').textContent=money(income);
+ $('growthTotal').textContent=members.length;
+ $('attendanceTotal').textContent=attendance.length;
+ const palette=['#e3b958','#9b783b','#5d513a','#b8a06b','#6e777e'];
+ let planCounts=plans.map(p=>({name:p.name,count:members.filter(m=>m.plan===p.name&&active(m)).length})).filter(x=>x.count>0);
+ if(!planCounts.length)planCounts=[{name:'No active plans',count:1}];
+ let total=planCounts.reduce((a,x)=>a+x.count,0),angle=0,stops=[];
+ planCounts.forEach((x,i)=>{let next=angle+x.count/total*100;stops.push(`${palette[i%palette.length]} ${angle}% ${next}%`);angle=next});
+ $('membershipDonut').style.background=`conic-gradient(${stops.join(',')})`;
+ $('membershipLegend').innerHTML=planCounts.map((x,i)=>`<div class="legend-item"><i style="background:${palette[i%palette.length]}"></i><div>${esc(x.name)}<b>${x.count}</b></div></div>`).join('');
+ const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ let monthData=Array.from({length:6},(_,i)=>{let d=new Date();d.setDate(1);d.setMonth(d.getMonth()-(5-i));let key=d.toISOString().slice(0,7);return {label:monthNames[d.getMonth()],value:payments.filter(p=>(p.date||'').slice(0,7)===key).reduce((a,p)=>a+ +p.amount,0)}});
+ let maxRev=Math.max(1,...monthData.map(x=>x.value));
+ $('revenueBars').innerHTML=monthData.map(x=>`<div class="bar-col"><i style="height:${Math.max(3,x.value/maxRev*100)}%"></i><span>${x.label}</span></div>`).join('');
+ let weeks=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()-(6-i));let key=d.toISOString().slice(0,10);return {label:['S','M','T','W','T','F','S'][d.getDay()],value:attendance.filter(a=>a.date===key).length}});
+ let maxAtt=Math.max(1,...weeks.map(x=>x.value));
+ $('attendanceBars').innerHTML=weeks.map(x=>`<div class="bar-col"><i style="height:${Math.max(3,x.value/maxAtt*100)}%"></i><span>${x.label}</span></div>`).join('');
+ let reg=Array.from({length:6},(_,i)=>{let d=new Date();d.setDate(1);d.setMonth(d.getMonth()-(5-i));let key=d.toISOString().slice(0,7);return members.filter(m=>(m.startDate||'').slice(0,7)===key).length});
+ let maxReg=Math.max(1,...reg),pts=reg.map((v,i)=>`${10+i*52},${102-v/maxReg*78}`).join(' ');
+ let circles=reg.map((v,i)=>`<circle cx="${10+i*52}" cy="${102-v/maxReg*78}" r="3.5"/>`).join('');
+ $('growthChart').innerHTML=`<svg viewBox="0 0 280 125" preserveAspectRatio="none"><path class="gridline" d="M0 25H280 M0 62H280 M0 100H280"/><polyline class="trend" points="${pts}"/>${circles}</svg>`;
+ $('statusSummary').innerHTML=`<div><strong>${act}</strong><br><span>Active members</span></div><div style="text-align:right"><strong>${exp}</strong><br><span>Expired members</span></div>`;
+ $('statusTrack').innerHTML=`<i style="width:${members.length?act/members.length*100:0}%"></i>`;
+ $('recentMembers').innerHTML=table(['MEMBER','PLAN','STATUS'],members.slice().sort((a,b)=>b.id-a.id).slice(0,5).map(m=>`<tr><td><b>${esc(m.name)}</b><br><span class="muted">${esc(m.phone)}</span></td><td>${esc(m.plan)}</td><td>${status(m)}</td></tr>`));
+}
+function renderMembers(){
+ let q=($('memberSearch')?.value||'').toLowerCase(),f=$('memberFilter')?.value||'all';
+ let a=members.filter(m=>(m.name+' '+m.phone+' '+m.email).toLowerCase().includes(q)&&(f==='all'||(f==='active'?active(m):!active(m))));
+ $('membersTable').innerHTML=table(['MEMBER','PHONE','PLAN','START','EXPIRES','STATUS','CARD / ACTION'],a.map(m=>`<tr><td>${m.photo?`<img class="profile-avatar" src="${m.photo}" alt="">`:`<span class="profile-avatar">${esc((m.name||'?').slice(0,1).toUpperCase())}</span>`}<b>${esc(m.name)}</b><br><span class="muted" style="margin-left:44px">${esc(m.email)}</span></td><td>${esc(m.phone)}</td><td>${esc(m.plan)}</td><td>${m.startDate}</td><td>${m.endDate}</td><td>${status(m)}</td><td><button class="btn small secondary" onclick="showMemberCard(${m.id})">ID card</button> <button class="btn small secondary" onclick="editMember(${m.id})">Edit</button> <button class="btn small secondary" onclick="renewMember(${m.id})">Renew</button> <button class="btn small secondary" onclick="deleteRecord('member',${m.id})">Delete</button></td></tr>`))
+}
+function renderAttendance(){let d=$('attendanceDate').value||today;let a=attendance.filter(x=>x.date===d);$('attendanceTable').innerHTML=table(['MEMBER','DATE','TIME','NOTE'],a.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.date}</td><td>${esc(x.time)}</td><td>${esc(x.note||'—')}</td></tr>`))}
+function renderPayments(){$('paymentsTable').innerHTML=table(['DATE','MEMBER','AMOUNT','METHOD','NOTE','RECEIPT / ACTION'],payments.slice().reverse().map(p=>`<tr><td>${p.date}</td><td>${esc(p.name)}</td><td><b>${money(p.amount)}</b></td><td>${esc(p.method)}</td><td>${esc(p.note||'—')}</td><td><button class="btn small secondary" onclick="printReceipt(${p.id})">Receipt</button> <button class="btn small secondary" onclick="deleteRecord('payment',${p.id})">Delete</button></td></tr>`))}
+function renderTrainers(){
+ $('trainersTable').innerHTML=table(['TRAINER PROFILE','PHONE','SPECIALITY','MONTHLY PAY','ACTION'],trainers.map(t=>`<tr><td><div class="trainer-card">${t.photo?`<img class="profile-avatar" src="${t.photo}" alt="">`:`<span class="profile-avatar">${esc((t.name||'?').slice(0,1).toUpperCase())}</span>`}<div><b>${esc(t.name)}</b><br><span class="muted">GYM TRAINER</span></div></div></td><td>${esc(t.phone)}</td><td>${esc(t.speciality)}</td><td>${money(t.salary)}</td><td><button class="btn small secondary" onclick="deleteRecord('trainer',${t.id})">Delete</button></td></tr>`))
+}
+function renderPlans(){$('plansTable').innerHTML=table(['PLAN','DURATION','PRICE','ACTION'],plans.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${p.duration} days</td><td>${money(p.price)}</td><td><button class="btn small secondary" onclick="deleteRecord('plan',${p.id})">Delete</button></td></tr>`))}
+function renderExpenses(){$('expensesTable').innerHTML=table(['DATE','CATEGORY','DESCRIPTION','AMOUNT','ACTION'],expenses.slice().reverse().map(e=>`<tr><td>${e.date}</td><td>${esc(e.category)}</td><td>${esc(e.description)}</td><td><b>${money(e.amount)}</b></td><td><button class="btn small secondary" onclick="deleteRecord('expense',${e.id})">Delete</button></td></tr>`))}
+function renderReports(){let inc=payments.reduce((a,p)=>a+ +p.amount,0),out=expenses.reduce((a,e)=>a+ +e.amount,0);$('reportStats').innerHTML=[['COLLECTIONS',money(inc)],['EXPENSES',money(out)],['NET',money(inc-out)],['EXPIRED MEMBERS',members.filter(m=>!active(m)).length]].map(x=>`<div class="card"><div class="stat-title">${x[0]}</div><div class="stat">${x[1]}</div></div>`).join('');$('reportDetails').innerHTML=`<p>Members: <b>${members.length}</b> · Active: <b>${members.filter(active).length}</b> · Trainers: <b>${trainers.length}</b> · Attendance entries: <b>${attendance.length}</b></p>`}
+
+function previewPhoto(input,target){let file=input.files&&input.files[0];if(!file)return;let reader=new FileReader();reader.onload=e=>{let el=$(target);if(el){el.innerHTML='';let img=document.createElement('img');img.src=e.target.result;img.style.cssText='width:34px;height:34px;border-radius:50%;object-fit:cover';el.appendChild(img)}};reader.readAsDataURL(file)}
+function readPhoto(id){return new Promise(resolve=>{let input=$(id),file=input&&input.files&&input.files[0];if(!file)return resolve('');let reader=new FileReader();reader.onload=e=>{let img=new Image();img.onload=()=>{let canvas=document.createElement('canvas'),scale=Math.min(1,320/Math.max(img.width,img.height));canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',.72))};img.onerror=()=>resolve('');img.src=e.target.result};reader.onerror=()=>resolve('');reader.readAsDataURL(file)})}
+function showMemberCard(id){
+ let m=members.find(x=>x.id===id);if(!m)return;
+ $('modalTitle').textContent='Gold membership card';
+ $('modalBody').innerHTML=`<div class="member-card-preview"><div><div class="card-brand">GYM MASTER · ELITE MEMBER</div><h2>${esc(m.name)}</h2><div class="card-meta">MEMBER ID: GM-${m.id}<br>PLAN: ${esc(m.plan)}<br>VALID UNTIL: ${m.endDate}<br>PHONE: ${esc(m.phone)}</div></div><div style="display:flex;flex-direction:column;align-items:center;gap:9px">${m.photo?`<img class="member-card-photo" src="${m.photo}">`:`<div class="member-card-photo" style="display:grid;place-items:center;background:#34302a;color:#e8c36e;font-size:25px">${esc((m.name||'?').slice(0,1).toUpperCase())}</div>`}<div class="qr-wrap" id="memberQr"></div></div><div class="card-foot"><span>OFFICIAL MEMBERSHIP</span><span>${active(m)?'ACTIVE MEMBER':'EXPIRED MEMBERSHIP'}</span></div></div><p class="muted" style="font-size:10px;text-align:center;margin:12px 0 0">Present this card at the gym check-in desk. QR contains this member's local Gym Master ID.</p>`;
+ $('modalSave').textContent='Print card';$('modalSave').onclick=()=>window.print();$('modalBack').classList.add('show');
+ let qrText='GYMMASTER:'+m.id;
+ if(window.QRCode){new QRCode($('memberQr'),{text:qrText,width:76,height:76,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}
+ else{$('memberQr').textContent='QR';$('memberQr').style.cssText='font-size:12px;color:#111'}
+}
+let qrScanner=null,qrCameras=[],qrCameraIndex=0,qrRunning=false;
+async function startQRScanner(){
+ const status=$('qrStatus'),reader=$('qrReader');
+ if(!window.Html5Qrcode){status.textContent='QR scanner library did not load. Check your internet connection, reload the app, or use manual attendance.';return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){status.textContent='Camera access is unavailable in this browser or app. On PC use a modern browser over HTTPS; on Android allow camera permission. Manual attendance is available.';return}
+ try{
+  if(!qrScanner)qrScanner=new Html5Qrcode('qrReader',{verbose:false});
+  status.textContent='Requesting camera permission…';
+  qrCameras=await Html5Qrcode.getCameras();
+  if(!qrCameras.length){status.textContent='No camera found. Connect a webcam or check your phone camera permission.';return}
+  const select=$('qrCameraSelect');select.innerHTML='';
+  qrCameras.forEach((cam,i)=>{let o=document.createElement('option');o.value=String(i);o.textContent=cam.label||`Camera ${i+1}`;select.appendChild(o)});
+  qrCameraIndex=Math.max(0,qrCameras.findIndex(c=>/back|rear|environment/i.test(c.label)));
+  select.value=String(qrCameraIndex);select.style.display=qrCameras.length>1?'block':'none';$('qrSwitch').style.display=qrCameras.length>1?'inline-block':'none';
+  await runSelectedQRCamera();
+ }catch(e){status.textContent='Could not start camera: ' +(e&&e.message?e.message:String(e))+'. Allow camera permission and use HTTPS/localhost in a browser. In the APK, check Android camera permission. Manual attendance is available.'}
+}
+async function runSelectedQRCamera(){
+ if(!qrScanner||!qrCameras.length)return;
+ const status=$('qrStatus');
+ try{
+  if(qrRunning){await qrScanner.stop();qrRunning=false}
+  const camera=qrCameras[qrCameraIndex];
+  await qrScanner.start(camera.id,{fps:10,qrbox:(w,h)=>{const size=Math.floor(Math.min(w,h)*0.72);return{width:size,height:size}},aspectRatio:1.0},decodedText=>{
+   const match=String(decodedText).trim().match(/^GYMMASTER:(\d+)$/);
+   if(match){status.textContent='QR recognized. Recording attendance…';markAttendanceById(Number(match[1]));stopQRScanner();status.textContent='QR scanned. Attendance check-in processed.'}
+   else status.textContent='QR detected, but it is not a GYM MASTER member code. Scan the member card QR.';
+  },()=>{});
+  qrRunning=true;status.textContent='Camera active — point it at a GYM MASTER member QR code.';
+ }catch(e){status.textContent='Could not start selected camera: ' +(e&&e.message?e.message:String(e));}
+}
+async function switchQRCamera(){
+ if(!qrCameras.length)return;
+ qrCameraIndex=(qrCameraIndex+1)%qrCameras.length;$('qrCameraSelect').value=String(qrCameraIndex);await runSelectedQRCamera();
+}
+async function stopQRScanner(){
+ if(qrScanner&&qrRunning){try{await qrScanner.stop()}catch(e){}qrRunning=false}
+ if(qrScanner){try{qrScanner.clear()}catch(e){}}
+ const reader=$('qrReader');if(reader)reader.innerHTML='';
+}
+function markAttendanceById(id){
+ let m=members.find(x=>x.id===id);if(!m){alert('Member QR code not recognized on this device.');return}
+ if(attendance.some(a=>a.name===m.name&&a.date===today)){alert(m.name+' already has attendance recorded today.');return}
+ attendance.push({id:Date.now(),name:m.name,date:today,time:new Date().toTimeString().slice(0,5),note:'QR check-in'});persist();
+}
+
+// Local account access. Passwords are hashed before being stored; this browser-only lock is not server-grade security.
+let currentUser=null;
+const getUsers=()=>{try{return JSON.parse(localStorage.getItem('gm_users'))||[]}catch{return []}};
+const putUsers=u=>localStorage.setItem('gm_users',JSON.stringify(u));
+async function passwordHash(value){
+ if(window.crypto&&crypto.subtle&&window.TextEncoder){
+  const data=new TextEncoder().encode(value),digest=await crypto.subtle.digest('SHA-256',data);
+  return 'sha256:'+Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
+ }
+ // Compatibility fallback for browsers that do not expose Web Crypto on local files.
+ let h=2166136261;for(let i=0;i<value.length;i++){h^=value.charCodeAt(i);h=Math.imul(h,16777619)}
+ return 'local:'+((h>>>0).toString(16));
+}
+function authField(id,label,type='text'){return `<div class="field"><label>${label}</label><input id="${id}" type="${type}" autocomplete="${type==='password'?'current-password':'username'}" /></div>`}
+function initAuth(){
+ const users=getUsers();
+ if(!users.length){
+  $('authTitle').textContent='Create your admin account';
+  $('authSubtitle').textContent='Set up the administrator login for this gym computer.';
+  $('authFields').innerHTML=authField('authUser','Admin username')+authField('authPass','Create password','password')+authField('authConfirm','Confirm password','password');
+  $('authAction').textContent='Create admin account';
+  $('forgotAuth').style.display='none';
+  window.authMode='setup';
+ }else{
+  $('authTitle').textContent='Welcome back';
+  $('authSubtitle').textContent='Sign in to open your gym workspace.';
+  $('authFields').innerHTML=authField('authUser','Username')+authField('authPass','Password','password');
+  $('authAction').textContent='Sign in';$('forgotAuth').style.display='block';window.authMode='login';
+ }
+}
+async function submitAuth(){
+ const username=($('authUser')?.value||'').trim(),password=$('authPass')?.value||'';
+ $('authError').textContent='';
+ if(!username||password.length<6){$('authError').textContent='Enter a username and a password of at least 6 characters.';return}
+ const users=getUsers();
+ if(window.authMode==='setup'){
+  if(password!==$('authConfirm').value){$('authError').textContent='The passwords do not match.';return}
+  const hash=await passwordHash(password);
+  putUsers([{id:Date.now(),username,hash,role:'Admin',active:true}]);
+  currentUser={username,role:'Admin'};unlockApp();
+ }else{
+  const user=users.find(u=>u.username.toLowerCase()===username.toLowerCase()&&u.active!==false);
+  if(!user||user.hash!==await passwordHash(password)){$('authError').textContent='Username or password is incorrect.';return}
+  currentUser={username:user.username,role:user.role};unlockApp();
+ }
+}
+function resetForgottenPassword(){
+ if(!getUsers().length){initAuth();return}
+ const ok=confirm('Forgot your admin password? This will remove ALL admin and staff login accounts from this browser. Your gym members, payments, trainers, plans, attendance and expenses will stay. Continue?');
+ if(!ok)return;
+ try{localStorage.removeItem('gm_users');currentUser=null;$('gymApp').style.display='none';$('authScreen').style.display='grid';initAuth();alert('Login accounts reset. Create a new administrator account now.');}
+ catch(e){$('authError').textContent='Could not reset accounts in this browser. Please try again.';console.error(e)}
+}
+function unlockApp(){
+ $('authScreen').style.display='none';$('gymApp').style.display='grid';
+ $('sessionName').textContent='Signed in as '+currentUser.username;
+ $('sessionRole').textContent=currentUser.role.toUpperCase();
+ applyRoleAccess();renderAll();
+}
+function applyRoleAccess(){
+ const admin=currentUser&&currentUser.role==='Admin';
+ document.querySelectorAll('[data-page="settings"]').forEach(b=>b.style.display=admin?'flex':'none');
+}
+function lockApp(){
+ currentUser=null;$('gymApp').style.display='none';$('authScreen').style.display='grid';initAuth();
+}
+function resetLoginAccounts(){
+ if(!currentUser||currentUser.role!=='Admin')return alert('Only the administrator can reset login accounts.');
+ if(!confirm('Reset ALL admin and staff login accounts? Gym records will be kept. You will need to create a new admin login.'))return;
+ try{localStorage.removeItem('gm_users');lockApp();alert('Login accounts have been reset. Create your new administrator account now.');}
+ catch(e){alert('Could not reset login accounts in this browser.');console.error(e)}
+}
+function openStaff(){
+ if(!currentUser||currentUser.role!=='Admin')return alert('Only an administrator can add staff accounts.');
+ modal('Create staff account',field('suser','Staff username')+field('spass','Temporary password (min 6 characters)','password'),async()=>{
+  const username=val('suser'),password=$('spass').value,users=getUsers();
+  if(!username||password.length<6)return alert('Enter a username and password with at least 6 characters.');
+  if(users.some(u=>u.username.toLowerCase()===username.toLowerCase()))return alert('That username already exists.');
+  users.push({id:Date.now(),username,hash:await passwordHash(password),role:'Staff',active:true});
+  putUsers(users);closeModal();renderStaff();
+ });
+}
+function renderStaff(){
+ const host=$('staffTable');if(!host)return;
+ if(!currentUser||currentUser.role!=='Admin'){host.innerHTML='<div class="empty">Administrator access required.</div>';return}
+ const users=getUsers();
+ host.innerHTML=table(['USERNAME','ROLE','STATUS','ACTION'],users.map(u=>`<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.role)}</td><td><span class="pill ${u.active===false?'bad':'good'}">${u.active===false?'Disabled':'Enabled'}</span></td><td>${u.role==='Admin'?'<span class="muted">Primary admin</span>':`<button class="btn small secondary" onclick="toggleStaff(${u.id})">${u.active===false?'Enable':'Disable'}</button> <button class="btn small danger" onclick="removeStaff(${u.id})">Remove</button>`}</td></tr>`));
+}
+function toggleStaff(id){let users=getUsers();users=users.map(u=>u.id===id?{...u,active:u.active===false}:u);putUsers(users);renderStaff()}
+function removeStaff(id){if(!confirm('Remove this staff login?'))return;putUsers(getUsers().filter(u=>u.id!==id));renderStaff()}
+function backupData(){return {app:'GYM MASTER',version:2,createdAt:new Date().toISOString(),members,payments,attendance,trainers,plans,expenses}}
+function exportBackup(){
+ if(!currentUser||currentUser.role!=='Admin')return alert('Only an administrator can export backups.');
+ const blob=new Blob([JSON.stringify(backupData(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='GYM_MASTER_backup_'+today+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function importBackup(input){
+ if(!currentUser||currentUser.role!=='Admin'){alert('Only an administrator can restore backups.');return}
+ const file=input.files&&input.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   const keys=['members','payments','attendance','trainers','plans','expenses'];
+   if(!data||data.app!=='GYM MASTER'||!keys.every(k=>Array.isArray(data[k])))throw new Error('This file is not a valid GYM MASTER backup.');
+   if(!confirm('Restore this backup? Current records in this browser will be replaced.')){input.value='';return}
+   members=data.members;payments=data.payments;attendance=data.attendance;trainers=data.trainers;plans=data.plans;expenses=data.expenses;
+   persist();alert('Backup restored successfully.');input.value='';
+  }catch(e){alert(e.message||'Could not read this backup file.');input.value=''}
+ };
+ reader.readAsText(file);
+}
+
+function renderAll(){renderDashboard();renderMembers();renderAttendance();renderPayments();renderTrainers();renderPlans();renderExpenses();renderReports();renderStaff()}
+function modal(title,fields,saveFn){$('modalTitle').textContent=title;$('modalBody').innerHTML=fields;$('modalSave').onclick=saveFn;$('modalBack').classList.add('show')}
+function closeModal(){$('modalBack').classList.remove('show');$('modalSave').textContent='Save record'}
+function val(id){return $(id).value.trim()}
+function field(id,label,type='text',extra=''){return `<div class="field"><label>${label}</label><input id="${id}" type="${type}" ${extra}></div>`}
+function selectField(id,label,options){return `<div class="field"><label>${label}</label><select id="${id}">${options.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select></div>`}
+function openMember(){
+ if(!plans.length){alert('Add a membership plan first.');showPage('plans');return}
+ modal('Register new member',field('mname','Full name')+field('mphone','Phone number','tel')+field('memail','Email','email')+selectField('mplan','Membership plan',plans.map(p=>p.name))+field('mstart','Start date','date',`value="${today}"`)+`<div class="profile-upload"><div class="profile-avatar" id="memberPhotoPreview">＋</div><div><label style="display:block;color:#d8bd79;font-size:11px;margin-bottom:5px">PROFILE PHOTO</label><input id="mphoto" type="file" accept="image/*" onchange="previewPhoto(this,'memberPhotoPreview')"></div></div>`,async()=>{
+  let name=val('mname'),plan=plans.find(p=>p.name===val('mplan'));
+  if(!name||!val('mphone'))return alert('Name and phone are required.');
+  let start=val('mstart')||today,end=new Date(new Date(start+'T00:00:00').getTime()+plan.duration*86400000).toISOString().slice(0,10);
+  let photo=await readPhoto('mphoto');
+  members.push({id:Date.now(),name,phone:val('mphone'),email:val('memail'),plan:plan.name,startDate:start,endDate:end,photo});
+  persist();closeModal()
+ })
+}
+
+function editMember(id){
+ const m=members.find(x=>x.id===id);if(!m)return;
+ modal('Edit member',field('mname','Full name','text',`value="${esc(m.name)}"`)+field('mphone','Phone number','tel',`value="${esc(m.phone)}"`)+field('memail','Email','email',`value="${esc(m.email||'')}"`)+selectField('mplan','Membership plan',plans.map(p=>p.name))+field('mstart','Start date','date',`value="${m.startDate}"`),()=>{
+  const plan=plans.find(p=>p.name===val('mplan'));if(!val('mname')||!val('mphone')||!plan)return alert('Name, phone and plan are required.');
+  m.name=val('mname');m.phone=val('mphone');m.email=val('memail');m.plan=plan.name;m.startDate=val('mstart');
+  m.endDate=new Date(new Date(m.startDate+'T00:00:00').getTime()+plan.duration*86400000).toISOString().slice(0,10);
+  persist();closeModal()
+ });
+ $('mplan').value=m.plan;
+}
+function renewMember(id){
+ const m=members.find(x=>x.id===id);if(!m)return;
+ if(!plans.length)return alert('Create a membership plan first.');
+ modal('Renew membership',`<p class="muted">Renew membership for <b>${esc(m.name)}</b>.</p>`+selectField('renewPlan','New membership plan',plans.map(p=>p.name))+field('renewStart','Renewal starts','date',`value="${m.endDate>=today?new Date(new Date(m.endDate+'T00:00:00').getTime()+86400000).toISOString().slice(0,10):today}"`),()=>{
+  const plan=plans.find(p=>p.name===val('renewPlan')),start=val('renewStart');if(!plan||!start)return alert('Choose a plan and start date.');
+  m.plan=plan.name;m.startDate=start;m.endDate=new Date(new Date(start+'T00:00:00').getTime()+plan.duration*86400000).toISOString().slice(0,10);
+  persist();closeModal()
+ });
+ $('renewPlan').value=m.plan;
+}
+function printReceipt(id){
+ const p=payments.find(x=>x.id===id);if(!p)return;
+ const w=window.open('','_blank','width=600,height=700');if(!w)return alert('Allow pop-ups to print receipts.');
+ w.document.write(`<!doctype html><html><head><title>Payment receipt</title><style>body{font:15px Arial;padding:35px;color:#222}.receipt{border:2px solid #b58a36;padding:28px;max-width:460px;margin:auto}h1{color:#8c6826;letter-spacing:2px}small{color:#777}.row{display:flex;justify-content:space-between;border-bottom:1px solid #ddd;padding:12px 0}.total{font-size:22px;font-weight:bold}</style></head><body><div class="receipt"><h1>GYM MASTER</h1><small>PAYMENT RECEIPT · ${esc(p.date)}</small><div class="row"><span>Receipt ID</span><b>GM-R${p.id}</b></div><div class="row"><span>Member</span><b>${esc(p.name)}</b></div><div class="row"><span>Payment method</span><b>${esc(p.method)}</b></div><div class="row"><span>Note</span><b>${esc(p.note||'—')}</b></div><div class="row total"><span>Amount paid</span><b>${money(p.amount)}</b></div><p style="text-align:center;margin-top:35px">Thank you for choosing GYM MASTER</p></div><script>window.onload=()=>window.print()<\/script></body></html>`);
+ w.document.close();
+}
+function openAttendance(){if(!members.length)return alert('Add a member first.');modal('Mark attendance',selectField('aname','Member',members.map(m=>m.name))+field('adate','Date','date',`value="${today}"`)+field('atime','Time','time',`value="${new Date().toTimeString().slice(0,5)}"`)+field('anote','Note'),()=>{let name=val('aname'),date=val('adate');if(attendance.some(a=>a.name===name&&a.date===date))return alert('Attendance already marked for this member on this date.');attendance.push({id:Date.now(),name,date,time:val('atime'),note:val('anote')});persist();closeModal()})}
+function openPayment(){modal('Record payment',(members.length?selectField('pname','Member',members.map(m=>m.name)):field('pname','Member name'))+field('pamount','Amount (₹)','number','min="0" step="0.01"')+selectField('pmethod','Payment method',['Cash','UPI','Card','Bank transfer'])+field('pdate','Payment date','date',`value="${today}"`)+field('pnote','Note'),()=>{if(!val('pname')||!(+val('pamount')>0))return alert('Enter member name and a valid amount.');payments.push({id:Date.now(),name:val('pname'),amount:+val('pamount'),method:val('pmethod'),date:val('pdate'),note:val('pnote')});persist();closeModal()})}
+function openTrainer(){
+ modal('Add trainer',field('tname','Full name')+field('tphone','Phone','tel')+field('tspec','Speciality')+field('tsalary','Monthly pay (₹)','number','min="0"')+`<div class="profile-upload"><div class="profile-avatar" id="trainerPhotoPreview">＋</div><div><label style="display:block;color:#d8bd79;font-size:11px;margin-bottom:5px">TRAINER PHOTO</label><input id="tphoto" type="file" accept="image/*" onchange="previewPhoto(this,'trainerPhotoPreview')"></div></div>`,async()=>{
+  if(!val('tname'))return alert('Trainer name is required.');
+  let photo=await readPhoto('tphoto');
+  trainers.push({id:Date.now(),name:val('tname'),phone:val('tphone'),speciality:val('tspec'),salary:+val('tsalary')||0,photo});
+  persist();closeModal()
+ })
+}
+function openPlan(){modal('Create membership plan',field('plname','Plan name')+field('pldays','Duration (days)','number','min="1"')+field('plprice','Price (₹)','number','min="0"'),()=>{if(!val('plname')||!(+val('pldays')>0))return alert('Enter a plan name and duration.');plans.push({id:Date.now(),name:val('plname'),duration:+val('pldays'),price:+val('plprice')||0});persist();closeModal()})}
+function openExpense(){modal('Add expense',selectField('ecat','Category',['Rent','Utilities','Equipment','Staff','Maintenance','Other'])+field('edesc','Description')+field('eamount','Amount (₹)','number','min="0" step="0.01"')+field('edate','Date','date',`value="${today}"`),()=>{if(!(+val('eamount')>0))return alert('Enter a valid amount.');expenses.push({id:Date.now(),category:val('ecat'),description:val('edesc'),amount:+val('eamount'),date:val('edate')});persist();closeModal()})}
+function deleteRecord(type,id){if(!confirm('Delete this record? This cannot be undone.'))return;let key={member:'members',trainer:'trainers',plan:'plans',payment:'payments',expense:'expenses'}[type];if(!key)return;let arr={members,trainers,plans,payments,expenses}[key].filter(x=>x.id!==id);if(key==='members')members=arr;if(key==='trainers')trainers=arr;if(key==='plans')plans=arr;if(key==='payments')payments=arr;if(key==='expenses')expenses=arr;persist()}
+function exportCSV(){let rows=[['Name','Phone','Email','Plan','Start date','Expiry date'],...members.map(m=>[m.name,m.phone,m.email,m.plan,m.startDate,m.endDate])];let csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='gym-master-members.csv';a.click();URL.revokeObjectURL(a.href)}
+initAuth();
+</script>
+</body></html>
