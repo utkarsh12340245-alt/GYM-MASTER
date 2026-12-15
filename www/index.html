@@ -238,7 +238,6 @@ function showMemberCard(id){
  if(window.QRCode){new QRCode($('memberQr'),{text:qrText,width:76,height:76,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}
  else{$('memberQr').textContent='QR';$('memberQr').style.cssText='font-size:12px;color:#111'}
 }
-let qrStream=null,qrTimer=null;
 let qrStream=null,qrTimer=null,qrCanvas=null,qrContext=null,qrScanning=false;
 
 async function startQRScanner(){
@@ -327,7 +326,8 @@ function markAttendanceById(id){
  });
  persist();
  return true;
-}/ Local account access. Passwords are hashed before being stored; this browser-only lock is not server-grade security.
+}
+ // Local account access. Passwords are hashed before being stored; this browser-only lock is not server-grade security.
 let currentUser=null;
 const getUsers=()=>{try{return JSON.parse(localStorage.getItem('gm_users'))||[]}catch{return []}};
 const putUsers=u=>localStorage.setItem('gm_users',JSON.stringify(u));
