@@ -95,7 +95,49 @@ footer{margin-top:30px;color:#626975;font-size:10px}
 .auth-error{color:#ff9d9d;font-size:11px;min-height:17px;margin:8px 0}
 .user-chip{font-size:10px;color:#d9bd79;border:1px solid #594a2b;border-radius:20px;padding:7px 10px;white-space:nowrap}
 .backup-status{font-size:11px;color:#d8bd79;margin-top:12px;min-height:16px}
-
+/* Mobile layout and touch improvements */
+@media(max-width:700px){
+ body{font-size:14px}
+ .sidebar{position:sticky;top:0;z-index:4;background:#0b0c0f;border-bottom:1px solid #393022;padding:8px 10px;gap:7px}
+ .brand{padding:4px 6px 8px}
+ .brandmark{width:34px;height:34px;font-size:19px;border-radius:10px}
+ .brand b{font-size:16px}
+ .brand span{font-size:8px}
+ .nav{gap:6px;padding-bottom:3px;scrollbar-width:thin}
+ .nav button{flex:0 0 auto;min-height:42px;font-size:12px}
+ .main{padding:15px 10px 35px}
+ .topbar{align-items:flex-start;flex-wrap:wrap;margin-bottom:17px}
+ .date,.user-chip{white-space:normal}
+ .hero{padding:19px 16px}
+ .card,.panel,.chart-panel{min-width:0}
+ .page:not(#dashboard)>.panel{padding:12px}
+ .page:not(#dashboard) .panel-head{flex-wrap:wrap;gap:10px}
+ .page:not(#dashboard) .panel-head .btn{white-space:normal}
+ .toolbar input,.toolbar select{flex:1 1 140px;min-height:44px}
+ .page:not(#dashboard) table{min-width:620px}
+ .scanner-panel{align-items:stretch;flex-direction:column;padding:12px}
+ .scanner-panel video{width:100%;max-width:100%;min-height:180px;max-height:320px;object-fit:cover}
+ .scanner-status{min-width:0;line-height:1.6}
+ .quick{width:100%}
+ .quick button{flex:1;min-height:44px}
+ .btn{min-height:42px}
+ .modal-back{padding:10px}
+ .modal{padding:17px;max-height:94vh}
+ .profile-upload{align-items:flex-start;flex-direction:column}
+ .profile-upload input{max-width:100%;width:100%}
+ .member-card-preview{padding:14px;gap:9px}
+}
+@media(max-width:390px){
+ .main{padding-left:8px;padding-right:8px}
+ .topbar h1{font-size:19px}
+ .cards{gap:8px}
+ .card{padding:13px}
+ .dash-grid{gap:8px}
+ .metric-panel{padding:12px}
+ .member-card-preview{grid-template-columns:1fr}
+ .member-card-preview .qr-wrap{grid-column:1}
+ .card-foot{font-size:8px;flex-wrap:wrap}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
 </head>
