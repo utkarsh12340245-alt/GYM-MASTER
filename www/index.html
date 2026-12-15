@@ -22,6 +22,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 table{width:100%;border-collapse:collapse}th{text-align:left;color:#7f8793;font-size:9px;text-transform:uppercase;letter-spacing:1.3px;padding:11px 9px;border-bottom:1px solid #303540}td{padding:13px 9px;border-bottom:1px solid #252a32;font-size:12px}tr:last-child td{border-bottom:0}tbody tr:hover{background:#ffffff06}.muted{color:var(--muted)}.pill{display:inline-block;padding:4px 9px;border-radius:20px;font-size:10px;background:#292929;color:#ddd}.pill.good{background:#163526;color:#8de0aa}.pill.warn{background:#382d18;color:#f0cd79}.pill.bad{background:#3a2020;color:#f29a9a}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}.toolbar input,.toolbar select,.field input,.field select{background:#0d0f13;border:1px solid #353b46;color:#eee;padding:10px 12px;border-radius:9px;min-width:0;outline:none}.toolbar input:focus,.field input:focus,.field select:focus{border-color:var(--gold)}.toolbar input{flex:1;min-width:180px}
 .field{display:grid;gap:6px;margin-bottom:13px}.field label{font-size:11px;color:#a8aeb8}.field input,.field select{width:100%}
+ 
 .modal-back{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:20px;z-index:5;backdrop-filter:blur(7px)}.modal-back.show{display:flex}.modal{width:min(520px,100%);background:#171a20;border:1px solid #80652f;border-radius:17px;padding:23px;max-height:90vh;overflow:auto;box-shadow:0 25px 90px #0009}.modal h2{margin:0 0 18px;color:var(--gold2)}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .empty{text-align:center;color:#858b96;padding:32px}.barrow{display:grid;grid-template-columns:95px 1fr 30px;gap:10px;align-items:center;margin:15px 0;font-size:11px;color:#aab0ba}.bar{height:8px;background:#30343d;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#a77a2b,#f1d27c);border-radius:9px}
 .quick{display:flex;gap:9px;flex-wrap:wrap}.notice{padding:12px 15px;border:1px solid #514324;background:#241f15;border-radius:10px;color:#e5c879;font-size:12px;margin-bottom:16px}
@@ -239,23 +240,180 @@ function showMemberCard(id){
  else{$('memberQr').textContent='QR';$('memberQr').style.cssText='font-size:12px;color:#111'}
 }
 let qrStream=null,qrTimer=null;
+let qrStream=null,qrTimer=null,qrDetector=null;
+let qrCanvas=null,qrContext=null,qrScanning=false;
+
 async function startQRScanner(){
- let video=$('qrVideo'),status=$('qrStatus');
- if(!('BarcodeDetector' in window)){status.textContent='This browser does not support native QR scanning. Use Mark attendance to check in manually.';return}
+ const video=$('qrVideo');
+ const status=$('qrStatus');
+
+ stopQRScanner();
+
+ if(!window.isSecureContext){
+  status.textContent='Camera requires a secure HTTPS connection.';
+  return;
+ }
+
+ if(!navigator.mediaDevices ||
+    !navigator.mediaDevices.getUserMedia){
+  status.textContent='Camera is unavailable in this browser.';
+  return;
+ }
+
+ if(!('BarcodeDetector' in window) &&
+    typeof window.jsQR!=='function'){
+  status.textContent='QR scanner unavailable. Refresh the app or use manual attendance.';
+  return;
+ }
+
  try{
-  qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});video.srcObject=qrStream;await video.play();status.textContent='Camera active — point it at a GYM MASTER member card QR code.';
-  const detector=new BarcodeDetector({formats:['qr_code']});
-  qrTimer=setInterval(async()=>{try{let codes=await detector.detect(video);if(codes.length){let match=codes[0].rawValue.match(/^GYMMASTER:(\d+)$/);if(match){markAttendanceById(Number(match[1]));status.textContent='QR scanned. Attendance check-in processed.';stopQRScanner()}}}catch(e){}},700)
- }catch(e){status.textContent='Could not open camera. Allow camera permission and use HTTPS or localhost. You can still mark attendance manually.'}
-}
-function stopQRScanner(){if(qrTimer){clearInterval(qrTimer);qrTimer=null}if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null}let v=$('qrVideo');if(v)v.srcObject=null}
-function markAttendanceById(id){
- let m=members.find(x=>x.id===id);if(!m){alert('Member QR code not recognized on this device.');return}
- if(attendance.some(a=>a.name===m.name&&a.date===today)){alert(m.name+' already has attendance recorded today.');return}
- attendance.push({id:Date.now(),name:m.name,date:today,time:new Date().toTimeString().slice(0,5),note:'QR check-in'});persist();
+  try{
+   qrStream=await navigator.mediaDevices.getUserMedia({
+    video:{facingMode:{ideal:'environment'}},
+    audio:false
+   });
+  }catch(e){
+   qrStream=await navigator.mediaDevices.getUserMedia({
+    video:true,audio:false
+   });
+  }
+
+  video.setAttribute('playsinline','');
+  video.muted=true;
+  video.srcObject=qrStream;
+  await video.play();
+
+  qrDetector='BarcodeDetector' in window
+   ?new BarcodeDetector({formats:['qr_code']})
+   :null;
+
+  qrCanvas=document.createElement('canvas');
+  qrContext=qrCanvas.getContext('2d',{
+   willReadFrequently:true
+  });
+
+  qrScanning=true;
+  status.textContent='Camera active. Point it at a GYM MASTER member QR code.';
+  scanQRFrame();
+
+ }catch(e){
+  stopQRScanner();
+
+  if(e.name==='NotAllowedError'){
+   status.textContent='Camera permission denied. Allow camera access and try again.';
+  }else if(e.name==='NotFoundError'){
+   status.textContent='No camera found. Use manual attendance.';
+  }else{
+   status.textContent='Could not start camera. Check permissions and HTTPS.';
+  }
+ }
 }
 
-// Local account access. Passwords are hashed before being stored; this browser-only lock is not server-grade security.
+async function scanQRFrame(){
+ if(!qrScanning || !qrStream)return;
+
+ const video=$('qrVideo');
+
+ try{
+  if(video.readyState>=2 && video.videoWidth){
+   let raw='';
+
+   if(qrDetector){
+    const codes=await qrDetector.detect(video);
+    if(codes.length)raw=codes[0].rawValue||'';
+   }else{
+    qrCanvas.width=video.videoWidth;
+    qrCanvas.height=video.videoHeight;
+
+    qrContext.drawImage(
+     video,0,0,qrCanvas.width,qrCanvas.height
+    );
+
+    const pixels=qrContext.getImageData(
+     0,0,qrCanvas.width,qrCanvas.height
+    );
+
+    const code=window.jsQR(
+     pixels.data,
+     pixels.width,
+     pixels.height
+    );
+
+    if(code)raw=code.data||'';
+   }
+
+   if(raw){
+    const match=raw.match(/^GYMMASTER:(\d+)$/);
+
+    if(match){
+     const success=markAttendanceById(Number(match[1]));
+
+     $('qrStatus').textContent=success
+      ?'QR verified. Attendance recorded!'
+      :'Attendance already recorded today.';
+
+     stopQRScanner();
+     return;
+    }
+
+    $('qrStatus').textContent='Invalid GYM MASTER QR code. Try another card.';
+   }
+  }
+ }catch(e){}
+
+ if(qrScanning){
+  qrTimer=requestAnimationFrame(scanQRFrame);
+ }
+}
+
+function stopQRScanner(){
+ qrScanning=false;
+
+ if(qrTimer){
+  cancelAnimationFrame(qrTimer);
+  qrTimer=null;
+ }
+
+ if(qrStream){
+  qrStream.getTracks().forEach(t=>t.stop());
+  qrStream=null;
+ }
+
+ const video=$('qrVideo');
+
+ if(video){
+  video.pause();
+  video.srcObject=null;
+ }
+
+ qrDetector=null;
+ qrCanvas=null;
+ qrContext=null;
+}
+
+function markAttendanceById(id){
+ const m=members.find(x=>x.id===id);
+
+ if(!m){
+  $('qrStatus').textContent='Member QR code not registered.';
+  return false;
+ }
+
+ if(attendance.some(a=>a.name===m.name && a.date===today)){
+  return false;
+ }
+
+ attendance.push({
+  id:Date.now(),
+  name:m.name,
+  date:today,
+  time:new Date().toTimeString().slice(0,5),
+  note:'QR check-in'
+ });
+
+ persist();
+ return true;
+} // Local account access. Passwords are hashed before being stored; this browser-only lock is not server-grade security.
 let currentUser=null;
 const getUsers=()=>{try{return JSON.parse(localStorage.getItem('gm_users'))||[]}catch{return []}};
 const putUsers=u=>localStorage.setItem('gm_users',JSON.stringify(u));
