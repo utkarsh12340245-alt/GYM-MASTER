@@ -1,1 +1,1174 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GYM MASTER — Gym Management · Build 1.3</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;1,500&family=Inter:wght@400;600&display=swap">
+<style>
+:root{--bg:#000;--card:#141414;--line:#2a2a2a;--red:#e10600;--red2:#ff3b30;--tx:#f5f5f5;--mut:#999;--ok:#2ecc71}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--tx);font:16px/1.4 "Segoe UI",Roboto,system-ui,sans-serif;padding-top:env(safe-area-inset-top)}
+h1,h2{font-family:Impact,"Arial Narrow Bold",sans-serif;letter-spacing:.04em;font-weight:400}
+h2{font-size:1.5rem;margin:6px 0 12px}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px 96px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat b{display:block;font-size:1.7rem;color:var(--red2)}.stat span{color:var(--mut);font-size:.85rem}
+input,select{width:100%;padding:13px;margin:5px 0;background:#0b0b0b;border:1px solid var(--line);border-radius:8px;color:var(--tx);font-size:16px}
+input:focus,select:focus{outline:2px solid var(--red);border-color:transparent}
+button{min-height:46px;padding:0 16px;border:0;border-radius:8px;background:var(--red);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)}
+button.sm{min-height:36px;padding:0 12px;font-size:13px}
+button:active{transform:scale(.97)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.row>div{min-width:0}.row small{color:var(--mut)}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;background:#222}
+.tag.ok{color:var(--ok)}.tag.bad{color:var(--red2)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0a0a0a;border-top:2px solid var(--red);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border-radius:0;min-height:56px;color:var(--mut);font-size:12px}
+nav button.on{color:#fff;box-shadow:inset 0 3px var(--red)}
+#toast{position:fixed;left:12px;right:12px;bottom:84px;background:#fff;color:#000;padding:12px;border-radius:8px;display:none;z-index:9;font-weight:600}
+#reader{width:100%;border-radius:10px;overflow:hidden}
+.qr svg,.qr img{width:200px;height:200px;background:#fff;padding:8px;border-radius:8px;display:block;margin:10px auto}
+.center{text-align:center}
+.pop{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}.ring svg{animation:none!important}}
+:root{--bg:#050505;--line:#2e1819;--red:#d4160d;--red2:#ff4a3d;--tx:#f3ece4;--mut:#a38f88;--serif:"Bodoni Moda","Playfair Display",Georgia,serif}
+body{font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif;background:radial-gradient(120% 60% at 50% -8%,#4a0a0c 0%,#050505 62%) fixed,#050505}
+h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:0;text-transform:lowercase}
+h2::first-letter{text-transform:uppercase}
+h2{font-size:2.5rem;line-height:1.05;font-style:italic;margin:22px 0 10px}
+.wrap{padding-bottom:48px}
+.card{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 2px}
+.card.pop{background:#120708;border:1px solid var(--line);border-radius:20px;padding:18px}
+.card.auth{background:none;border:0;border-radius:0;padding:0 2px}
+.stat b{font-family:var(--serif);font-size:2.5rem;font-weight:500;color:var(--tx)}
+.stat span{font-family:var(--serif);font-style:italic;font-size:1rem}
+.grid{gap:0 22px}
+input,select{background:transparent;border:0;border-bottom:1px solid #54302f;border-radius:0;padding:15px 2px}
+input:focus,select:focus{outline:0;border-bottom-color:var(--red2)}
+option{background:#120708}
+button{border-radius:999px;min-height:48px;padding:0 22px;box-shadow:0 8px 28px rgba(212,22,13,.35)}
+button.ghost,.menu-btn{background:transparent;box-shadow:none;border:1px solid #5a3534;color:var(--tx)}
+button.sm{min-height:38px}
+.tag{background:transparent;border:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 0}
+.brand{font-family:var(--serif);font-style:italic;font-size:1.15rem}
+.menu-btn{min-height:40px;padding:0 20px;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.logo{font-size:3.4rem;line-height:.95;text-align:center}.logo i{color:var(--red2)}
+.ring{position:relative;width:min(80vw,330px);aspect-ratio:1;margin:8px auto;color:#8f6a5f}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 48s linear infinite}
+.ring text{font-family:var(--serif);font-style:italic}
+.ring .mid{position:absolute;inset:14%;display:grid;place-items:center;text-align:center;color:var(--tx);border-radius:50%;background:radial-gradient(circle,#5a0c0f 0%,rgba(90,12,15,0) 70%)}
+.big{font-family:var(--serif);font-size:5rem;line-height:1;color:var(--tx)}
+.ring i{font-family:var(--serif);color:var(--mut)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero{padding-top:4vh}
+#menu{position:fixed;inset:0;z-index:20;background:radial-gradient(100% 60% at 50% 0,#6b0f12,#3a0709);padding:calc(env(safe-area-inset-top) + 14px) 14px 20px;overflow-y:auto;transform:translateY(-102%);transition:transform .65s cubic-bezier(.7,0,.2,1)}
+#menu.open{transform:none}
+.mlist{margin-top:8vh}
+.mlist button{display:flex;align-items:baseline;gap:16px;width:100%;min-height:76px;background:none;box-shadow:none;border-radius:0;border-bottom:1px solid #6b2a2b;font-family:var(--serif);font-size:2.6rem;font-weight:500;color:#f3ece4;text-align:left;padding:0 4px}
+.mlist button small{font-family:Inter,sans-serif;font-size:12px;color:#c99;width:22px}
+.mlist button.on{color:#ffb3a8;font-style:italic}
+#toast{bottom:24px}
+:root{--bg:#000;--line:#2a2a2a;--red:#e50914;--red2:#ff3040;--tx:#fff;--mut:#9a9a9a}
+body{font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif;background:#000}
+h1,h2,h3{font-family:inherit;font-style:normal;text-transform:none;font-weight:700}
+h2::first-letter{text-transform:none}
+h2{font-size:1.35rem;margin:14px 0 10px}h3{font-size:1rem;margin:18px 0 8px}
+.wrap{padding-bottom:92px}
+.card,.card.pop{background:#141414;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+input,select{background:#1a1a1a;border:1px solid #2f2f2f;border-radius:10px;padding:14px}
+input:focus,select:focus{outline:2px solid var(--red);border-color:transparent}
+button{border-radius:10px;box-shadow:none;min-height:48px;padding:0 18px}
+button.ghost{background:transparent;border:1px solid #333;color:#fff}
+.tag{background:#1f1f1f;border:0}
+.top{display:flex;justify-content:space-between;align-items:center;padding:4px 0 10px}
+.logo2{font-size:1.4rem;font-weight:800;font-style:italic}.logo2 b{color:var(--red)}
+.icon-btn{min-height:42px;width:42px;padding:0;border-radius:50%;background:#1a1a1a;border:1px solid #2f2f2f;font-size:18px}
+.welcome{display:flex;gap:12px;align-items:center;background:#141414;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.welcome .av{width:46px;height:46px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-weight:800;font-size:1.2rem}
+.welcome small{color:var(--mut)}.welcome b{font-size:1.15rem}
+.grid3{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border-radius:14px;padding:14px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between}
+.tile span{font-size:.85rem}.tile b{font-size:1.9rem;font-weight:800}
+.c0{background:linear-gradient(135deg,#1e63ff,#1445b8)}.c1{background:linear-gradient(135deg,#27b24a,#18862f)}.c2{background:linear-gradient(135deg,#ff9a1f,#d9730a)}.c3{background:linear-gradient(135deg,#8a3ffc,#5e22b8)}.c4{background:linear-gradient(135deg,#12a594,#0b7a6d)}.c5{background:linear-gradient(135deg,#f03a3a,#b81d1d)}
+.c6{grid-column:1/-1;background:#141414;border:1px solid var(--line);min-height:64px;flex-direction:row;align-items:center}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.actions button{background:#141414;border:1px solid var(--line);color:#fff;min-height:64px;font-size:13px}
+nav{background:#0b0b0b;border-top:1px solid #2a2a2a}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#8a8a8a;box-shadow:none}
+nav button.on{color:var(--red);box-shadow:none}
+nav svg{width:22px;height:22px;fill:currentColor}nav svg.s{fill:none;stroke:currentColor;stroke-width:2}
+#reader{border:2px solid var(--red);border-radius:14px}
+.panels{display:grid;grid-template-columns:1fr;gap:12px;margin-top:6px}
+.panel{background:#141414;border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.panel h4{font-size:1rem;margin-bottom:8px}
+.chart{width:100%;height:auto;display:block}
+.donut{display:flex;align-items:center;gap:14px}.donut svg{width:120px;flex:none}
+.leg{flex:1;font-size:14px;min-width:0}.leg div{display:flex;align-items:center;gap:8px;padding:3px 0}.leg i{width:10px;height:10px;border-radius:50%;flex:none}.leg b{margin-left:auto}
+.c0{--tc:#ff3b3b;--tb:#3a0b0b}.c1{--tc:#2ecc71;--tb:#0b3a1c}.c2{--tc:#ff9a1f;--tb:#3d2306}.c3{--tc:#2f8cff;--tb:#0b2a55}.c4{--tc:#9b5cff;--tb:#2a1255}.c5{--tc:#2ecc71;--tb:#0b3a1c}.c6{--tc:#ff3d8b;--tb:#4a0b2a}
+.tile{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:12px;min-height:84px;background:linear-gradient(135deg,#0c0c0c,var(--tb));border:2px solid var(--tc);box-shadow:0 0 14px -3px var(--tc)}
+.tile .ti{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.08);color:#fff}
+.tile .ti svg{width:24px;height:24px;fill:currentColor}
+.tile span{display:block;font-size:.8rem;color:#e8e8e8}.tile b{display:block;font-size:1.55rem;line-height:1.15}
+.panel h4::before{content:"";display:inline-block;width:10px;height:14px;background:var(--red);margin-right:8px;border-radius:2px}
+.av2{background:var(--red);border:0;font-weight:800;color:#fff}
+.sub{display:block;color:var(--mut);font-size:11px;font-style:italic}
+.cam{position:relative;border-radius:16px;overflow:hidden;background:#111;border:1px solid var(--line);min-height:260px}
+.cam #reader{border:0;border-radius:0}
+.live{position:absolute;top:10px;left:10px;z-index:2;background:rgba(0,0,0,.65);padding:6px 12px;border-radius:99px;font-size:13px}
+.live[hidden]{display:none}
+.live::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#2ecc71;margin-right:7px}
+.cn{position:absolute;width:34px;height:34px;border:4px solid #fff;z-index:2;pointer-events:none}
+.tl{top:16%;left:14%;border-right:0;border-bottom:0;border-top-left-radius:10px}.tr{top:16%;right:14%;border-left:0;border-bottom:0;border-top-right-radius:10px}
+.bl{bottom:16%;left:14%;border-right:0;border-top:0;border-bottom-left-radius:10px}.br{bottom:16%;right:14%;border-left:0;border-top:0;border-bottom-right-radius:10px}
+.beam{position:absolute;left:14%;right:14%;top:50%;height:3px;background:#2ecc71;box-shadow:0 0 14px 3px #2ecc71;z-index:2;pointer-events:none;animation:beam 2.4s ease-in-out infinite alternate}
+@keyframes beam{from{top:22%}to{top:78%}}
+@media (prefers-reduced-motion:reduce){.beam{animation:none}}
+.banner{background:linear-gradient(135deg,#27b24a,#18862f);border-radius:14px;padding:14px;font-weight:800;font-size:1.15rem;text-align:center;margin-bottom:10px}.banner.dup{background:linear-gradient(135deg,#ff9a1f,#d9730a)}
+.mcard{background:#141414;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left}
+.mrow{display:flex;gap:12px;align-items:center;margin-bottom:8px}.mrow .av{width:54px;height:54px;flex:none;border-radius:50%;border:2px solid #2ecc71;display:grid;place-items:center;font-weight:800;font-size:1.3rem;background:#1c1c1c}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}.kv span{color:var(--mut)}
+.acts{display:grid;gap:10px;margin-top:12px}.acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px}.acts small{font-weight:400;font-size:12px;opacity:.85}
+.acts .blue{background:linear-gradient(135deg,#1e63ff,#1445b8)}
+.hbtns{display:flex;gap:8px;align-items:center}
+.bell{position:relative}
+.badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:11px;font-style:normal;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.bell.ring svg{animation:bell 1.4s ease-in-out 2;transform-origin:50% 10%}
+@keyframes bell{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+.note{border-left:3px solid var(--mut);background:#141414;border-radius:10px;padding:10px 12px;margin-bottom:8px}.note.bad{border-color:#ff3b3b}.note.warn{border-color:#ff9a1f}.note b{display:block}.note small{color:var(--mut)}
+.cam.flash{animation:flashg .8s ease-out}.cam.flash-o{animation:flasho .8s ease-out}
+@keyframes flashg{from{box-shadow:0 0 0 0 rgba(46,204,113,.9)}to{box-shadow:0 0 0 26px rgba(46,204,113,0)}}
+@keyframes flasho{from{box-shadow:0 0 0 0 rgba(255,154,31,.9)}to{box-shadow:0 0 0 26px rgba(255,154,31,0)}}
+@media (prefers-reduced-motion:reduce){.bell.ring svg,.cam.flash,.cam.flash-o{animation:none}}
+@media (min-width:900px){.acts{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:900px){
+.wrap{max-width:none;margin:0;padding:84px 24px 32px 262px}
+.top{position:fixed;top:0;left:0;right:0;z-index:5;background:#000;border-bottom:1px solid #6b0f12;padding:14px 24px}
+nav{top:0;right:auto;bottom:0;width:230px;flex-direction:column;justify-content:flex-start;padding:84px 12px 12px;border-top:0;border-right:1px solid #2a2a2a}
+nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:52px;border-radius:10px;font-size:15px;padding:0 14px;margin-bottom:6px}
+nav button.on{background:var(--red);color:#fff}
+.grid3{grid-template-columns:repeat(4,1fr)}.c6{grid-column:span 2}
+.panels{grid-template-columns:repeat(3,1fr)}.panels .panel:first-child{grid-column:span 2}
+}
+
+/* Interface-first build refinements */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:8px 0 18px}
+.page-head h2{margin:3px 0 5px}
+.eyebrow{font-size:11px;letter-spacing:.2em;color:var(--red2);font-weight:700}
+.muted,.page-head .muted{color:var(--mut);font-size:13px}
+.module-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.module-card{width:100%;display:flex;align-items:center;gap:14px;text-align:left;min-height:86px;border-radius:16px;background:linear-gradient(120deg,#1a0b0c,#100d0d);border:1px solid #432122;box-shadow:none;padding:14px}
+.module-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#351012;color:#ff6a5f;font-size:24px;flex:none}
+.module-copy{display:grid;gap:4px;flex:1}
+.module-copy b{font-size:15px}
+.module-copy small{font-size:12px;color:var(--mut);font-weight:400}
+.module-arrow{font-size:28px;color:var(--mut)}
+.info-card{background:#12090a;border:1px solid #432122;border-radius:14px;margin-top:16px}
+.info-card p{font-size:13px;color:var(--mut);margin:7px 0 12px}
+.form-grid{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0 14px}
+.form-grid label,.card label{display:block;color:var(--mut);font-size:12px}
+.form-grid input,.form-grid select,.card label input{display:block}
+.section-title{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-size:17px}
+.list-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:13px;margin-bottom:9px;background:rgba(20,14,14,.7)}
+.list-card>div{min-width:0;display:grid;gap:4px}
+.list-card small{color:var(--mut);font-size:12px}
+.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.report-card{padding:15px;border:1px solid var(--line);border-radius:14px;background:#120d0d;min-width:0}
+.report-card small{display:block;color:var(--mut);font-size:12px;margin-bottom:8px}
+.report-card b{font-size:22px;overflow-wrap:anywhere}
+.report-note{font-size:12px;margin-top:14px}
+.empty-state{padding:24px;text-align:center;color:var(--mut);border:1px dashed #563334;border-radius:14px}
+.nav-more{display:inline-block;font-size:17px;letter-spacing:2px;margin-right:2px}
+@media(min-width:620px){.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.report-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.wrap{max-width:1500px;margin-left:auto;margin-right:auto}.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:899px){nav{overflow-x:auto;justify-content:space-around}nav button{min-width:62px;white-space:nowrap}}
+
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="toast"></div>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { Html5Qrcode } from "https://esm.sh/html5-qrcode@2.3.8";
+
+const APP_VERSION = "1.3";
+const CONFIG_KEY = "gymmaster_config";
+const DEMO_KEY = "gymmaster_demo";
+const $ = id => document.getElementById(id);
+
+let supabase = null;
+let currentUser = null;
+let currentRole = "owner";
+let currentPage = "dashboard";
+let members = [];
+let attendance = [];
+let payments = [];
+let plans = [];
+let expenses = [];
+let staff = [];
+let qrScanner = null;
+let scannerRunning = false;
+
+const state = {
+  connected:false,
+  loading:false,
+  gymName:"GYM MASTER",
+  notifications:[],
+  search:"",
+  filter:"all"
+};
+
+function toast(message){
+  const el=$("toast");
+  if(!el)return;
+  el.textContent=message;
+  el.style.display="block";
+  clearTimeout(window.toastTimer);
+  window.toastTimer=setTimeout(()=>el.style.display="none",2800);
+}
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function money(value){
+  return "₹"+Number(value||0).toLocaleString("en-IN");
+}
+
+function dateToday(){
+  return new Date().toISOString().slice(0,10);
+}
+
+function saveDemo(){
+  localStorage.setItem(DEMO_KEY,JSON.stringify({
+    members,attendance,payments,plans,expenses,staff
+  }));
+}
+
+function loadDemo(){
+  try{
+    const d=JSON.parse(localStorage.getItem(DEMO_KEY)||"{}");
+    members=d.members||[];
+    attendance=d.attendance||[];
+    payments=d.payments||[];
+    plans=d.plans||[];
+    expenses=d.expenses||[];
+    staff=d.staff||[];
+  }catch(e){
+    console.error(e);
+  }
+}
+
+function setConfig(url,key){
+  localStorage.setItem(CONFIG_KEY,JSON.stringify({url,key}));
+}
+
+function getConfig(){
+  try{
+    return JSON.parse(localStorage.getItem(CONFIG_KEY)||"null");
+  }catch(e){
+    return null;
+  }
+}
+
+async function connectSupabase(){
+  const config=getConfig();
+  if(!config?.url||!config?.key){
+    state.connected=false;
+    return false;
+  }
+  try{
+    supabase=createClient(config.url,config.key,{
+      auth:{
+        persistSession:true,
+        autoRefreshToken:true,
+        detectSessionInUrl:true
+      }
+    });
+    const {data,error}=await supabase.auth.getSession();
+    if(error)throw error;
+    currentUser=data.session?.user||null;
+    state.connected=true;
+    return true;
+  }catch(e){
+    console.error(e);
+    state.connected=false;
+    toast("Supabase connection failed: "+e.message);
+    return false;
+  }
+}
+
+async function registerOwner(email,password){
+  if(!supabase){
+    toast("Configure Supabase first");
+    return;
+  }
+  const {data,error}=await supabase.auth.signUp({
+    email,password
+  });
+  if(error){
+    toast(error.message);
+    return;
+  }
+  toast("Registration submitted. Check your email.");
+}
+
+async function loginOwner(email,password){
+  if(!supabase){
+    toast("Configure Supabase first");
+    return;
+  }
+  const {data,error}=await supabase.auth.signInWithPassword({
+    email,password
+  });
+  if(error){
+    toast(error.message);
+    return;
+  }
+  currentUser=data.user;
+  await loadCloudData();
+  showApp();
+  toast("Login successful");
+}
+
+async function logout(){
+  if(supabase){
+    const {error}=await supabase.auth.signOut();
+    if(error)toast(error.message);
+  }
+  currentUser=null;
+  showLogin();
+}
+
+async function resetPassword(email){
+  if(!supabase)return toast("Connect Supabase first");
+  const {error}=await supabase.auth.resetPasswordForEmail(email);
+  toast(error?"Error: "+error.message:"Password reset email sent");
+}
+
+async function loadCloudData(){
+  if(!supabase||!currentUser)return;
+  try{
+    const tables=[
+      ["members","members"],
+      ["attendance","attendance"],
+      ["payments","payments"],
+      ["plans","membership_plans"],
+      ["expenses","expenses"],
+      ["staff","staff"]
+    ];
+    for(const [local,table] of tables){
+      const {data,error}=await supabase.from(table).select("*");
+      if(error){
+        console.warn(table,error.message);
+        continue;
+      }
+      if(Array.isArray(data))window[local]=data;
+    }
+  }catch(e){
+    console.error(e);
+    toast("Unable to load cloud records");
+  }
+}
+
+async function saveRecord(table,record){
+  if(!supabase||!currentUser){
+    toast("Cloud login required");
+    return false;
+  }
+  const {error}=await supabase.from(table).insert(record);
+  if(error){
+    toast(error.message);
+    return false;
+  }
+  return true;
+}
+
+async function updateRecord(table,id,record){
+  if(!supabase||!currentUser)return false;
+  const {error}=await supabase.from(table).update(record).eq("id",id);
+  if(error){
+    toast(error.message);
+    return false;
+  }
+  return true;
+}
+
+async function deleteRecord(table,id){
+  if(!supabase||!currentUser)return false;
+  const {error}=await supabase.from(table).delete().eq("id",id);
+  if(error){
+    toast(error.message);
+    return false;
+  }
+  return true;
+}
+
+function showLogin(){
+  $("app").innerHTML=`
+    <div class="hero">
+      <div class="logo"><i>GYM</i><br>MASTER</div>
+      <p class="center muted" style="margin:12px 0 28px">GYM MANAGEMENT SYSTEM</p>
+      <div class="card auth">
+        <h2>Owner login</h2>
+        <label>Email<input id="loginEmail" type="email" placeholder="owner@example.com"></label>
+        <label>Password<input id="loginPassword" type="password" placeholder="Password"></label>
+        <button style="width:100%;margin-top:12px" onclick="window.appLogin()">Sign in</button>
+        <button class="ghost" style="width:100%;margin-top:10px" onclick="window.appRegister()">Create owner account</button>
+        <button class="ghost" style="width:100%;margin-top:10px" onclick="window.appReset()">Forgot password?</button>
+      </div>
+      <div class="card">
+        <h3>Cloud connection</h3>
+        <p class="muted">Connect your Supabase project before using owner accounts.</p>
+        <label>Project URL<input id="projectURL" type="url" placeholder="https://your-project.supabase.co"></label>
+        <label>Publishable / anon key<input id="projectKey" type="password" placeholder="Supabase public key"></label>
+        <button style="width:100%;margin-top:12px" onclick="window.appConnect()">Save and connect</button>
+      </div>
+      <p class="center muted">Build ${APP_VERSION} · Owner management only</p>
+    </div>`;
+  const config=getConfig();
+  if(config){
+    $("projectURL").value=config.url;
+    $("projectKey").value=config.key;
+  }
+}
+
+function showApp(){
+  $("app").innerHTML=`
+    <header class="top">
+      <div class="logo2">GYM <b>MASTER</b></div>
+      <div class="hbtns">
+        <button class="icon-btn" onclick="window.appSettings()">⚙</button>
+        <button class="icon-btn" onclick="window.appLogout()">↪</button>
+      </div>
+    </header>
+    <main id="content"></main>
+    <nav id="mainNav">
+      <button onclick="window.go('dashboard')" data-page="dashboard">▦<small>Home</small></button>
+      <button onclick="window.go('members')" data-page="members">♙<small>Members</small></button>
+      <button onclick="window.go('attendance')" data-page="attendance">▣<small>Attend</small></button>
+      <button onclick="window.go('payments')" data-page="payments">₹<small>Payments</small></button>
+      <button onclick="window.go('more')" data-page="more">•••<small>More</small></button>
+    </nav>`;
+  go(currentPage);
+}
+
+function setPageTitle(title,subtitle=""){
+  return `<div class="page-head"><div><div class="eyebrow">GYM MASTER / MANAGEMENT</div><h2>${escapeHTML(title)}</h2><div class="muted">${escapeHTML(subtitle)}</div></div></div>`;
+}
+
+function dashboardPage(){
+  const active=members.filter(m=>m.status!=="expired").length;
+  const expired=members.filter(m=>m.status==="expired").length;
+  const today=attendance.filter(a=>a.date===dateToday()).length;
+  const revenue=payments.reduce((s,p)=>s+Number(p.amount||0),0);
+  const expense=expenses.reduce((s,e)=>s+Number(e.amount||0),0);
+  return `
+    ${setPageTitle("Dashboard","Your gym at a glance")}
+    <div class="welcome"><div class="av">GM</div><div><small>Welcome back</small><br><b>${escapeHTML(state.gymName)}</b></div></div>
+    <div class="grid3">
+      <div class="tile c0"><div class="ti">♙</div><div><span>Total members</span><b>${members.length}</b></div></div>
+      <div class="tile c1"><div class="ti">✓</div><div><span>Active members</span><b>${active}</b></div></div>
+      <div class="tile c2"><div class="ti">⌛</div><div><span>Expired members</span><b>${expired}</b></div></div>
+      <div class="tile c3"><div class="ti">▣</div><div><span>Today's attendance</span><b>${today}</b></div></div>
+      <div class="tile c4"><div class="ti">₹</div><div><span>Total revenue</span><b>${money(revenue)}</b></div></div>
+      <div class="tile c5"><div class="ti">↗</div><div><span>Total expenses</span><b>${money(expense)}</b></div></div>
+    </div>
+    <h3 class="section-title">Quick actions</h3>
+    <div class="actions">
+      <button onclick="window.go('addMember')">＋<small>Add member</small></button>
+      <button onclick="window.go('attendance')">▣<small>Attendance</small></button>
+      <button onclick="window.go('payments')">₹<small>Add payment</small></button>
+    </div>
+    <div class="panels">
+      <div class="panel"><h4>Membership overview</h4>
+        <div class="report-grid">
+          <div class="report-card"><small>Active</small><b>${active}</b></div>
+          <div class="report-card"><small>Expired</small><b>${expired}</b></div>
+          <div class="report-card"><small>Revenue</small><b>${money(revenue)}</b></div>
+        </div>
+      </div>
+      <div class="panel"><h4>Recent members</h4>
+        ${members.slice(-5).reverse().map(m=>`<div class="list-card"><div><b>${escapeHTML(m.name)}</b><small>${escapeHTML(m.phone||"")}</small></div><span class="tag">${escapeHTML(m.status||"active")}</span></div>`).join("")||'<div class="empty-state">No members added yet</div>'}
+      </div>
+    </div>`;
+}
+
+function membersPage(){
+  const q=state.search.toLowerCase();
+  const list=members.filter(m=>{
+    const matches=(m.name||"").toLowerCase().includes(q)||(m.phone||"").includes(q);
+    return matches&&(state.filter==="all"||m.status===state.filter);
+  });
+  return `
+    ${setPageTitle("Members","Manage gym member records")}
+    <button onclick="window.go('addMember')" style="width:100%;margin-bottom:12px">＋ Add new member</button>
+    <input id="memberSearch" placeholder="Search name or phone" value="${escapeHTML(state.search)}" oninput="window.memberSearch(this.value)">
+    <div class="row" style="margin:12px 0">
+      <select id="memberFilter" onchange="window.memberFilter(this.value)" style="max-width:180px">
+        <option value="all">All members</option><option value="active">Active</option><option value="expired">Expired</option>
+      </select>
+      <small>${list.length} records</small>
+    </div>
+    ${list.map(m=>`
+      <div class="list-card">
+        <div><b>${escapeHTML(m.name)}</b><small>${escapeHTML(m.phone||"No phone")} · ${escapeHTML(m.plan||"No plan")}</small><small>Expires: ${escapeHTML(m.expiry||"Not set")}</small></div>
+        <div style="display:grid;gap:6px"><span class="tag ${m.status==="expired"?"bad":"ok"}">${escapeHTML(m.status||"active")}</span><button class="sm ghost" onclick="window.editMember('${m.id}')">Edit</button></div>
+      </div>`).join("")||'<div class="empty-state">No matching members found</div>'}
+    <button class="ghost" style="width:100%;margin-top:10px" onclick="window.exportMembers()">Export CSV</button>`;
+}
+
+function addMemberPage(id=null){
+  const m=id?members.find(x=>String(x.id)===String(id)):null;
+  return `
+    ${setPageTitle(m?"Edit member":"Add member","Member information")}
+    <div class="card">
+      <form onsubmit="window.saveMember(event,'${id||""}')">
+        <div class="form-grid">
+          <label>Full name<input name="name" required value="${escapeHTML(m?.name||"")}"></label>
+          <label>Phone number<input name="phone" type="tel" required value="${escapeHTML(m?.phone||"")}"></label>
+          <label>Email<input name="email" type="email" value="${escapeHTML(m?.email||"")}"></label>
+          <label>Joining date<input name="joining" type="date" value="${escapeHTML(m?.joining||dateToday())}"></label>
+          <label>Membership plan<select name="plan"><option>Monthly</option><option>Quarterly</option><option>Half Yearly</option><option>Yearly</option></select></label>
+          <label>Expiry date<input name="expiry" type="date" value="${escapeHTML(m?.expiry||"")}"></label>
+        </div>
+        <label>Address<input name="address" value="${escapeHTML(m?.address||"")}"></label>
+        <label>Notes<input name="notes" value="${escapeHTML(m?.notes||"")}"></label>
+        <div class="row" style="margin-top:14px"><button type="submit">Save member</button><button type="button" class="ghost" onclick="window.go('members')">Cancel</button></div>
+      </form>
+    </div>`;
+}
+
+function attendancePage(){
+  return `
+    ${setPageTitle("Attendance","Record member check-ins")}
+    <div class="card">
+      <h3>QR scanner</h3>
+      <div class="cam"><div id="reader"></div><div class="live" id="liveLabel" hidden>Scanner active</div><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i><i class="beam"></i></div>
+      <div class="row" style="margin-top:12px">
+        <button onclick="window.startScanner()">Start scanner</button>
+        <button class="ghost" onclick="window.stopScanner()">Stop</button>
+      </div>
+      <h3>Manual check-in</h3>
+      <input id="manualMember" placeholder="Enter member QR ID or phone number">
+      <button style="width:100%" onclick="window.manualAttendance()">Record attendance</button>
+      <div id="scanResult" style="margin-top:12px"></div>
+    </div>
+    <h3 class="section-title">Today's records</h3>
+    ${attendance.filter(a=>a.date===dateToday()).slice().reverse().map(a=>`<div class="list-card"><div><b>${escapeHTML(a.name||"Member")}</b><small>${escapeHTML(a.time||"")}</small></div><span class="tag ok">Present</span></div>`).join("")||'<div class="empty-state">No attendance recorded today</div>'}`;
+}
+
+function paymentsPage(){
+  const total=payments.reduce((s,p)=>s+Number(p.amount||0),0);
+  return `
+    ${setPageTitle("Payments","Record membership payments")}
+    <div class="report-card"><small>Total recorded payments</small><b>${money(total)}</b></div>
+    <div class="card">
+      <h3>Add payment</h3>
+      <form onsubmit="window.savePayment(event)">
+        <label>Member<select name="member" required><option value="">Select member</option>${members.map(m=>`<option value="${m.id}">${escapeHTML(m.name)}</option>`).join("")}</select></label>
+        <label>Amount (₹)<input name="amount" type="number" min="1" required></label>
+        <label>Payment date<input name="date" type="date" value="${dateToday()}" required></label>
+        <label>Payment method<select name="method"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank transfer</option></select></label>
+        <button style="width:100%;margin-top:12px">Save payment</button>
+      </form>
+    </div>
+    <h3 class="section-title">Payment history</h3>
+    ${payments.slice().reverse().map(p=>`<div class="list-card"><div><b>${money(p.amount)}</b><small>${escapeHTML(p.memberName||"Member")} · ${escapeHTML(p.date||"")}</small></div><span class="tag ok">${escapeHTML(p.method||"Cash")}</span></div>`).join("")||'<div class="empty-state">No payments recorded</div>'}`;
+}
+
+function morePage(){
+  const modules=[
+    ["plans","Membership plans","Manage gym membership plans","▤"],
+    ["expenses","Expenses","Record gym expenses","₹"],
+    ["staff","Staff management","Manage authorized staff records","♙"],
+    ["reports","Reports","View gym performance","▥"],
+    ["settings","Settings","Gym information and backup","⚙"]
+  ];
+  return `${setPageTitle("Management","All application modules")}
+    <div class="module-grid">${modules.map(([page,title,desc,icon])=>`<button class="module-card" onclick="window.go('${page}')"><span class="module-icon">${icon}</span><span class="module-copy"><b>${title}</b><small>${desc}</small></span><span class="module-arrow">›</span></button>`).join("")}</div>`;
+}
+
+function plansPage(){
+  return `${setPageTitle("Membership plans","Set membership pricing")}
+    <div class="card"><form onsubmit="window.savePlan(event)">
+      <label>Plan name<input name="name" required placeholder="Monthly"></label>
+      <label>Duration in days<input name="days" type="number" min="1" required></label>
+      <label>Price (₹)<input name="price" type="number" min="0" required></label>
+      <button style="width:100%;margin-top:12px">Add plan</button>
+    </form></div>
+    ${plans.map(p=>`<div class="list-card"><div><b>${escapeHTML(p.name)}</b><small>${p.days} days</small></div><b>${money(p.price)}</b></div>`).join("")||'<div class="empty-state">No plans added</div>'}`;
+}
+
+function expensesPage(){
+  return `${setPageTitle("Expenses","Track gym spending")}
+    <div class="card"><form onsubmit="window.saveExpense(event)">
+      <label>Description<input name="description" required></label>
+      <label>Amount (₹)<input name="amount" type="number" min="1" required></label>
+      <label>Date<input name="date" type="date" value="${dateToday()}"></label>
+      <button style="width:100%;margin-top:12px">Save expense</button>
+    </form></div>
+    ${expenses.slice().reverse().map(e=>`<div class="list-card"><div><b>${escapeHTML(e.description)}</b><small>${escapeHTML(e.date||"")}</small></div><b>${money(e.amount)}</b></div>`).join("")||'<div class="empty-state">No expenses recorded</div>'}`;
+}
+
+function staffPage(){
+  return `${setPageTitle("Staff","Manage gym staff records")}
+    <div class="card"><form onsubmit="window.saveStaff(event)">
+      <label>Staff name<input name="name" required></label>
+      <label>Phone<input name="phone" type="tel"></label>
+      <label>Role<select name="role"><option>Trainer</option><option>Reception</option><option>Manager</option></select></label>
+      <button style="width:100%;margin-top:12px">Add staff record</button>
+    </form></div>
+    ${staff.map(s=>`<div class="list-card"><div><b>${escapeHTML(s.name)}</b><small>${escapeHTML(s.phone||"")} · ${escapeHTML(s.role||"")}</small></div></div>`).join("")||'<div class="empty-state">No staff records</div>'}`;
+}
+
+function reportsPage(){
+  const revenue=payments.reduce((s,p)=>s+Number(p.amount||0),0);
+  const cost=expenses.reduce((s,e)=>s+Number(e.amount||0),0);
+  return `${setPageTitle("Reports","Gym business summary")}
+    <div class="report-grid">
+      <div class="report-card"><small>Total members</small><b>${members.length}</b></div>
+      <div class="report-card"><small>Attendance records</small><b>${attendance.length}</b></div>
+      <div class="report-card"><small>Payments</small><b>${money(revenue)}</b></div>
+      <div class="report-card"><small>Expenses</small><b>${money(cost)}</b></div>
+      <div class="report-card"><small>Net balance</small><b>${money(revenue-cost)}</b></div>
+    </div>
+    <button onclick="window.exportReport()" style="width:100%">Export report CSV</button>`;
+}
+
+function settingsPage(){
+  return `${setPageTitle("Settings","Application configuration")}
+    <div class="card">
+      <label>Gym name<input id="gymName" value="${escapeHTML(state.gymName)}"></label>
+      <button style="width:100%;margin-top:12px" onclick="window.saveSettings()">Save settings</button>
+    </div>
+    <div class="card">
+      <h3>Cloud connection</h3>
+      <p class="muted">${state.connected?"Connected to Supabase":"Not connected"}</p>
+      <button class="ghost" onclick="window.go('connection')">Connection settings</button>
+    </div>
+    <div class="card">
+      <h3>Local backup</h3>
+      <button onclick="window.backup()">Download backup</button>
+      <label style="margin-top:12px">Restore backup<input id="restoreFile" type="file" accept=".json"></label>
+      <button class="ghost" onclick="window.restore()">Restore data</button>
+    </div>
+    <p class="muted report-note">Build ${APP_VERSION}</p>`;
+}
+
+function connectionPage(){
+  const config=getConfig()||{};
+  return `${setPageTitle("Supabase connection","Configure your cloud project")}
+    <div class="card">
+      <label>Project URL<input id="projectURL" value="${escapeHTML(config.url||"")}" placeholder="https://project.supabase.co"></label>
+      <label>Publishable / anon key<input id="projectKey" type="password" value="${escapeHTML(config.key||"")}"></label>
+      <button style="width:100%;margin-top:12px" onclick="window.appConnect()">Save and connect</button>
+      <p class="muted report-note">Never use a service-role key in this application.</p>
+    </div>`;
+}
+
+/* =====================================
+   GYM MASTER BUILD 1.3
+   PART 3 — APPLICATION FUNCTIONS
+===================================== */
+
+// Keep cloud records disabled until database
+// tables and security policies are verified.
+loadCloudData = async function(){
+  loadDemo();
+  toast("Local records loaded. Cloud sync pending.");
+};
+
+// Navigation
+function go(page){
+  if(scannerRunning && page!=="attendance") stopScanner();
+  currentPage=page;
+
+  const pages={
+    dashboard:dashboardPage,
+    members:membersPage,
+    addMember:()=>addMemberPage(),
+    attendance:attendancePage,
+    payments:paymentsPage,
+    more:morePage,
+    plans:plansPage,
+    expenses:expensesPage,
+    staff:staffPage,
+    reports:reportsPage,
+    settings:settingsPage,
+    connection:connectionPage
+  };
+
+  const render=pages[page]||dashboardPage;
+  $("content").innerHTML=render();
+
+  document.querySelectorAll("#mainNav button").forEach(btn=>{
+    btn.classList.toggle("on",btn.dataset.page===page);
+  });
+
+  if(page==="members"){
+    const filter=$("memberFilter");
+    if(filter)filter.value=state.filter;
+  }
+}
+
+// Member functions
+function saveMember(event,id){
+  event.preventDefault();
+  const f=event.target;
+  const d=Object.fromEntries(new FormData(f).entries());
+
+  if(!d.name.trim()||!d.phone.trim()){
+    return toast("Enter member name and phone");
+  }
+
+  const existing=id?members.find(m=>String(m.id)===String(id)):null;
+
+  const member={
+    ...existing,
+    id:id||("GM"+Date.now()),
+    ...d,
+    status:d.expiry && d.expiry<dateToday()?"expired":"active"
+  };
+
+  if(existing){
+    members=members.map(m=>String(m.id)===String(id)?member:m);
+  }else{
+    members.push(member);
+  }
+
+  saveDemo();
+  toast(existing?"Member updated":"Member added");
+  go("members");
+}
+
+function editMember(id){
+  const m=members.find(x=>String(x.id)===String(id));
+  if(!m)return toast("Member not found");
+
+  currentPage="addMember";
+  $("content").innerHTML=addMemberPage(id);
+
+  const form=$("content").querySelector("form");
+  if(form){
+    const plan=form.elements.plan;
+    if(plan)plan.value=m.plan||"Monthly";
+  }
+}
+
+function memberSearch(value){
+  state.search=value;
+  const cursor=$("memberSearch")?.selectionStart;
+  $("content").innerHTML=membersPage();
+  $("memberSearch")?.focus();
+  if(cursor!==undefined)$("memberSearch")?.setSelectionRange(cursor,cursor);
+  $("memberFilter").value=state.filter;
+}
+
+function memberFilter(value){
+  state.filter=value;
+  go("members");
+}
+
+// Attendance functions
+function recordAttendance(value){
+  const search=String(value||"").trim().toLowerCase();
+
+  const member=members.find(m=>
+    String(m.id).toLowerCase()===search ||
+    String(m.phone||"").toLowerCase()===search
+  );
+
+  const result=$("scanResult");
+
+  if(!member){
+    if(result)result.innerHTML='<div class="banner dup">Member not found</div>';
+    return toast("Member not found");
+  }
+
+  if(member.expiry && member.expiry<dateToday()){
+    if(result)result.innerHTML=`<div class="banner dup">Membership expired: ${escapeHTML(member.name)}</div>`;
+    return toast("Membership expired");
+  }
+
+  const already=attendance.some(a=>
+    String(a.memberId)===String(member.id)&&a.date===dateToday()
+  );
+
+  if(already){
+    if(result)result.innerHTML=`<div class="banner dup">${escapeHTML(member.name)} already checked in today</div>`;
+    return toast("Duplicate attendance prevented");
+  }
+
+  const now=new Date();
+
+  attendance.push({
+    id:"AT"+Date.now(),
+    memberId:member.id,
+    name:member.name,
+    date:dateToday(),
+    time:now.toLocaleTimeString("en-IN"),
+    status:"present"
+  });
+
+  saveDemo();
+
+  if(result){
+    result.innerHTML=`<div class="banner">Attendance recorded ✓<br>${escapeHTML(member.name)}</div>`;
+  }
+
+  const cam=document.querySelector(".cam");
+  if(cam){
+    cam.classList.remove("flash","flash-o");
+    void cam.offsetWidth;
+    cam.classList.add("flash");
+  }
+
+  toast("Attendance recorded successfully");
+  setTimeout(()=>go("attendance"),1000);
+}
+
+function manualAttendance(){
+  const input=$("manualMember");
+  if(!input||!input.value.trim())return toast("Enter member ID or phone");
+  recordAttendance(input.value);
+}
+
+async function startScanner(){
+  if(scannerRunning)return;
+
+  if(!window.isSecureContext){
+    toast("Camera requires HTTPS or localhost");
+    return;
+  }
+
+  try{
+    if(!qrScanner){
+      qrScanner=new Html5Qrcode("reader");
+    }
+
+    await qrScanner.start(
+      {facingMode:"environment"},
+      {fps:10,qrbox:{width:220,height:220}},
+      decodedText=>{
+        stopScanner();
+        recordAttendance(decodedText);
+      },
+      ()=>{}
+    );
+
+    scannerRunning=true;
+    if($("liveLabel"))$("liveLabel").hidden=false;
+    toast("QR scanner started");
+  }catch(error){
+    scannerRunning=false;
+    toast("Camera error: "+error.message);
+  }
+}
+
+async function stopScanner(){
+  if(!qrScanner||!scannerRunning)return;
+
+  try{
+    await qrScanner.stop();
+    scannerRunning=false;
+    if($("liveLabel"))$("liveLabel").hidden=true;
+  }catch(error){
+    console.error(error);
+  }
+}
+
+// Payment functions
+function savePayment(event){
+  event.preventDefault();
+
+  const d=Object.fromEntries(new FormData(event.target).entries());
+  const member=members.find(m=>String(m.id)===String(d.member));
+
+  if(!member)return toast("Select a valid member");
+
+  const payment={
+    id:"PAY"+Date.now(),
+    memberId:member.id,
+    memberName:member.name,
+    amount:Number(d.amount),
+    date:d.date,
+    method:d.method
+  };
+
+  if(!payment.amount||payment.amount<=0)return toast("Enter valid amount");
+
+  payments.push(payment);
+  saveDemo();
+
+  toast("Payment recorded");
+  go("payments");
+}
+
+// Membership plans
+function savePlan(event){
+  event.preventDefault();
+
+  const d=Object.fromEntries(new FormData(event.target).entries());
+
+  plans.push({
+    id:"PLAN"+Date.now(),
+    name:d.name,
+    days:Number(d.days),
+    price:Number(d.price)
+  });
+
+  saveDemo();
+  toast("Membership plan added");
+  go("plans");
+}
+
+// Expenses
+function saveExpense(event){
+  event.preventDefault();
+
+  const d=Object.fromEntries(new FormData(event.target).entries());
+
+  expenses.push({
+    id:"EXP"+Date.now(),
+    description:d.description,
+    amount:Number(d.amount),
+    date:d.date
+  });
+
+  saveDemo();
+  toast("Expense recorded");
+  go("expenses");
+}
+
+// Staff records
+function saveStaff(event){
+  event.preventDefault();
+
+  const d=Object.fromEntries(new FormData(event.target).entries());
+
+  staff.push({
+    id:"STAFF"+Date.now(),
+    name:d.name,
+    phone:d.phone,
+    role:d.role
+  });
+
+  saveDemo();
+  toast("Staff record added");
+  go("staff");
+}
+
+// Export helpers
+function downloadFile(content,name,type){
+  const blob=new Blob([content],{type});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=name;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function csv(rows){
+  return rows.map(row=>row.map(v=>
+    '"'+String(v??"").replace(/"/g,'""')+'"'
+  ).join(",")).join("\n");
+}
+
+function exportMembers(){
+  const rows=[
+    ["ID","Name","Phone","Email","Plan","Joining","Expiry","Status"],
+    ...members.map(m=>[
+      m.id,m.name,m.phone,m.email,m.plan,m.joining,m.expiry,m.status
+    ])
+  ];
+
+  downloadFile("\uFEFF"+csv(rows),"gym-members.csv","text/csv");
+  toast("Member list exported");
+}
+
+function exportReport(){
+  const rows=[
+    ["Report","Value"],
+    ["Total members",members.length],
+    ["Attendance records",attendance.length],
+    ["Total revenue",payments.reduce((s,p)=>s+Number(p.amount||0),0)],
+    ["Total expenses",expenses.reduce((s,e)=>s+Number(e.amount||0),0)]
+  ];
+
+  downloadFile("\uFEFF"+csv(rows),"gym-report.csv","text/csv");
+  toast("Report exported");
+}
+
+// Backup and restore
+function backup(){
+  const data={
+    version:APP_VERSION,
+    createdAt:new Date().toISOString(),
+    members,attendance,payments,plans,expenses,staff
+  };
+
+  downloadFile(
+    JSON.stringify(data,null,2),
+    "gym-master-backup.json",
+    "application/json"
+  );
+
+  toast("Backup downloaded");
+}
+
+function restore(){
+  const file=$("restoreFile")?.files?.[0];
+  if(!file)return toast("Select a backup file");
+
+  const reader=new FileReader();
+
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+
+      if(!data||!Array.isArray(data.members)||
+         !Array.isArray(data.attendance)||
+         !Array.isArray(data.payments)){
+        throw new Error("Invalid backup format");
+      }
+
+      if(!confirm("Replace existing local records with this backup?"))return;
+
+      members=data.members;
+      attendance=data.attendance;
+      payments=data.payments;
+      plans=data.plans||[];
+      expenses=data.expenses||[];
+      staff=data.staff||[];
+
+      saveDemo();
+      toast("Backup restored");
+      go("dashboard");
+    }catch(e){
+      toast("Restore failed: "+e.message);
+    }
+  };
+
+  reader.readAsText(file);
+}
+
+// Settings
+function saveSettings(){
+  const name=$("gymName")?.value.trim();
+  if(!name)return toast("Enter gym name");
+
+  state.gymName=name;
+  localStorage.setItem("gymmaster_name",name);
+  toast("Settings saved");
+  go("settings");
+}
+
+// Authentication and connection
+window.appConnect=async function(){
+  const url=$("projectURL")?.value.trim();
+  const key=$("projectKey")?.value.trim();
+
+  if(!url||!key)return toast("Enter Project URL and key");
+
+  try{
+    new URL(url);
+  }catch(e){
+    return toast("Enter a valid project URL");
+  }
+
+  setConfig(url,key);
+
+  const connected=await connectSupabase();
+
+  if(connected){
+    toast("Supabase connection successful");
+    if(currentUser){
+      await loadCloudData();
+      showApp();
+    }
+  }
+};
+
+window.appLogin=async function(){
+  const email=$("loginEmail")?.value.trim();
+  const password=$("loginPassword")?.value;
+
+  if(!email||!password)return toast("Enter email and password");
+  await loginOwner(email,password);
+};
+
+window.appRegister=async function(){
+  const email=$("loginEmail")?.value.trim();
+  const password=$("loginPassword")?.value;
+
+  if(!email||!password)return toast("Enter email and password");
+  if(password.length<8)return toast("Password must be at least 8 characters");
+
+  await registerOwner(email,password);
+};
+
+window.appReset=async function(){
+  const email=$("loginEmail")?.value.trim();
+  if(!email)return toast("Enter your email first");
+  await resetPassword(email);
+};
+
+window.appLogout=logout;
+
+window.appSettings=function(){
+  go("settings");
+};
+
+// Expose application functions
+window.go=go;
+window.saveMember=saveMember;
+window.editMember=editMember;
+window.memberSearch=memberSearch;
+window.memberFilter=memberFilter;
+window.manualAttendance=manualAttendance;
+window.startScanner=startScanner;
+window.stopScanner=stopScanner;
+window.savePayment=savePayment;
+window.savePlan=savePlan;
+window.saveExpense=saveExpense;
+window.saveStaff=saveStaff;
+window.exportMembers=exportMembers;
+window.exportReport=exportReport;
+window.backup=backup;
+window.restore=restore;
+window.saveSettings=saveSettings;
+
+// Application initialization
+async function initializeApp(){
+  loadDemo();
+
+  state.gymName=localStorage.getItem("gymmaster_name")||"GYM MASTER";
+
+  const connected=await connectSupabase();
+
+  if(connected&&currentUser){
+    await loadCloudData();
+    showApp();
+  }else{
+    showLogin();
+  }
+
+  console.log("GYM MASTER Build "+APP_VERSION+" initialized");
+}
+
+initializeApp();
+</script>
+</body>
+</html>
+
