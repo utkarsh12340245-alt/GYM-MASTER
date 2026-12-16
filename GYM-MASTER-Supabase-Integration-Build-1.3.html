@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GYM MASTER — Gym Management · Build 1.3</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;1,500&family=Inter:wght@400;600&display=swap">
+<style>
+:root{--bg:#000;--card:#141414;--line:#2a2a2a;--red:#e10600;--red2:#ff3b30;--tx:#f5f5f5;--mut:#999;--ok:#2ecc71}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--tx);font:16px/1.4 "Segoe UI",Roboto,system-ui,sans-serif;padding-top:env(safe-area-inset-top)}
+h1,h2{font-family:Impact,"Arial Narrow Bold",sans-serif;letter-spacing:.04em;font-weight:400}
+h2{font-size:1.5rem;margin:6px 0 12px}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px 96px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat b{display:block;font-size:1.7rem;color:var(--red2)}.stat span{color:var(--mut);font-size:.85rem}
+input,select{width:100%;padding:13px;margin:5px 0;background:#0b0b0b;border:1px solid var(--line);border-radius:8px;color:var(--tx);font-size:16px}
+input:focus,select:focus{outline:2px solid var(--red);border-color:transparent}
+button{min-height:46px;padding:0 16px;border:0;border-radius:8px;background:var(--red);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--tx)}
+button.sm{min-height:36px;padding:0 12px;font-size:13px}
+button:active{transform:scale(.97)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.row>div{min-width:0}.row small{color:var(--mut)}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;background:#222}
+.tag.ok{color:var(--ok)}.tag.bad{color:var(--red2)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0a0a0a;border-top:2px solid var(--red);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border-radius:0;min-height:56px;color:var(--mut);font-size:12px}
+nav button.on{color:#fff;box-shadow:inset 0 3px var(--red)}
+#toast{position:fixed;left:12px;right:12px;bottom:84px;background:#fff;color:#000;padding:12px;border-radius:8px;display:none;z-index:9;font-weight:600}
+#reader{width:100%;border-radius:10px;overflow:hidden}
+.qr svg,.qr img{width:200px;height:200px;background:#fff;padding:8px;border-radius:8px;display:block;margin:10px auto}
+.center{text-align:center}
+.pop{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}.ring svg{animation:none!important}}
+:root{--bg:#050505;--line:#2e1819;--red:#d4160d;--red2:#ff4a3d;--tx:#f3ece4;--mut:#a38f88;--serif:"Bodoni Moda","Playfair Display",Georgia,serif}
+body{font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif;background:radial-gradient(120% 60% at 50% -8%,#4a0a0c 0%,#050505 62%) fixed,#050505}
+h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:0;text-transform:lowercase}
+h2::first-letter{text-transform:uppercase}
+h2{font-size:2.5rem;line-height:1.05;font-style:italic;margin:22px 0 10px}
+.wrap{padding-bottom:48px}
+.card{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 2px}
+.card.pop{background:#120708;border:1px solid var(--line);border-radius:20px;padding:18px}
+.card.auth{background:none;border:0;border-radius:0;padding:0 2px}
+.stat b{font-family:var(--serif);font-size:2.5rem;font-weight:500;color:var(--tx)}
+.stat span{font-family:var(--serif);font-style:italic;font-size:1rem}
+.grid{gap:0 22px}
+input,select{background:transparent;border:0;border-bottom:1px solid #54302f;border-radius:0;padding:15px 2px}
+input:focus,select:focus{outline:0;border-bottom-color:var(--red2)}
+option{background:#120708}
+button{border-radius:999px;min-height:48px;padding:0 22px;box-shadow:0 8px 28px rgba(212,22,13,.35)}
+button.ghost,.menu-btn{background:transparent;box-shadow:none;border:1px solid #5a3534;color:var(--tx)}
+button.sm{min-height:38px}
+.tag{background:transparent;border:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 0}
+.brand{font-family:var(--serif);font-style:italic;font-size:1.15rem}
+.menu-btn{min-height:40px;padding:0 20px;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.logo{font-size:3.4rem;line-height:.95;text-align:center}.logo i{color:var(--red2)}
+.ring{position:relative;width:min(80vw,330px);aspect-ratio:1;margin:8px auto;color:#8f6a5f}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 48s linear infinite}
+.ring text{font-family:var(--serif);font-style:italic}
+.ring .mid{position:absolute;inset:14%;display:grid;place-items:center;text-align:center;color:var(--tx);border-radius:50%;background:radial-gradient(circle,#5a0c0f 0%,rgba(90,12,15,0) 70%)}
+.big{font-family:var(--serif);font-size:5rem;line-height:1;color:var(--tx)}
+.ring i{font-family:var(--serif);color:var(--mut)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero{padding-top:4vh}
+#menu{position:fixed;inset:0;z-index:20;background:radial-gradient(100% 60% at 50% 0,#6b0f12,#3a0709);padding:calc(env(safe-area-inset-top) + 14px) 14px 20px;overflow-y:auto;transform:translateY(-102%);transition:transform .65s cubic-bezier(.7,0,.2,1)}
+#menu.open{transform:none}
+.mlist{margin-top:8vh}
+.mlist button{display:flex;align-items:baseline;gap:16px;width:100%;min-height:76px;background:none;box-shadow:none;border-radius:0;border-bottom:1px solid #6b2a2b;font-family:var(--serif);font-size:2.6rem;font-weight:500;color:#f3ece4;text-align:left;padding:0 4px}
+.mlist button small{font-family:Inter,sans-serif;font-size:12px;color:#c99;width:22px}
+.mlist button.on{color:#ffb3a8;font-style:italic}
+#toast{bottom:24px}
+:root{--bg:#000;--line:#2a2a2a;--red:#e50914;--red2:#ff3040;--tx:#fff;--mut:#9a9a9a}
+body{font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif;background:#000}
+h1,h2,h3{font-family:inherit;font-style:normal;text-transform:none;font-weight:700}
+h2::first-letter{text-transform:none}
+h2{font-size:1.35rem;margin:14px 0 10px}h3{font-size:1rem;margin:18px 0 8px}
+.wrap{padding-bottom:92px}
+.card,.card.pop{background:#141414;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+input,select{background:#1a1a1a;border:1px solid #2f2f2f;border-radius:10px;padding:14px}
+input:focus,select:focus{outline:2px solid var(--red);border-color:transparent}
+button{border-radius:10px;box-shadow:none;min-height:48px;padding:0 18px}
+button.ghost{background:transparent;border:1px solid #333;color:#fff}
+.tag{background:#1f1f1f;border:0}
+.top{display:flex;justify-content:space-between;align-items:center;padding:4px 0 10px}
+.logo2{font-size:1.4rem;font-weight:800;font-style:italic}.logo2 b{color:var(--red)}
+.icon-btn{min-height:42px;width:42px;padding:0;border-radius:50%;background:#1a1a1a;border:1px solid #2f2f2f;font-size:18px}
+.welcome{display:flex;gap:12px;align-items:center;background:#141414;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.welcome .av{width:46px;height:46px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-weight:800;font-size:1.2rem}
+.welcome small{color:var(--mut)}.welcome b{font-size:1.15rem}
+.grid3{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border-radius:14px;padding:14px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between}
+.tile span{font-size:.85rem}.tile b{font-size:1.9rem;font-weight:800}
+.c0{background:linear-gradient(135deg,#1e63ff,#1445b8)}.c1{background:linear-gradient(135deg,#27b24a,#18862f)}.c2{background:linear-gradient(135deg,#ff9a1f,#d9730a)}.c3{background:linear-gradient(135deg,#8a3ffc,#5e22b8)}.c4{background:linear-gradient(135deg,#12a594,#0b7a6d)}.c5{background:linear-gradient(135deg,#f03a3a,#b81d1d)}
+.c6{grid-column:1/-1;background:#141414;border:1px solid var(--line);min-height:64px;flex-direction:row;align-items:center}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.actions button{background:#141414;border:1px solid var(--line);color:#fff;min-height:64px;font-size:13px}
+nav{background:#0b0b0b;border-top:1px solid #2a2a2a}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#8a8a8a;box-shadow:none}
+nav button.on{color:var(--red);box-shadow:none}
+nav svg{width:22px;height:22px;fill:currentColor}nav svg.s{fill:none;stroke:currentColor;stroke-width:2}
+#reader{border:2px solid var(--red);border-radius:14px}
+.panels{display:grid;grid-template-columns:1fr;gap:12px;margin-top:6px}
+.panel{background:#141414;border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.panel h4{font-size:1rem;margin-bottom:8px}
+.chart{width:100%;height:auto;display:block}
+.donut{display:flex;align-items:center;gap:14px}.donut svg{width:120px;flex:none}
+.leg{flex:1;font-size:14px;min-width:0}.leg div{display:flex;align-items:center;gap:8px;padding:3px 0}.leg i{width:10px;height:10px;border-radius:50%;flex:none}.leg b{margin-left:auto}
+.c0{--tc:#ff3b3b;--tb:#3a0b0b}.c1{--tc:#2ecc71;--tb:#0b3a1c}.c2{--tc:#ff9a1f;--tb:#3d2306}.c3{--tc:#2f8cff;--tb:#0b2a55}.c4{--tc:#9b5cff;--tb:#2a1255}.c5{--tc:#2ecc71;--tb:#0b3a1c}.c6{--tc:#ff3d8b;--tb:#4a0b2a}
+.tile{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:12px;min-height:84px;background:linear-gradient(135deg,#0c0c0c,var(--tb));border:2px solid var(--tc);box-shadow:0 0 14px -3px var(--tc)}
+.tile .ti{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.08);color:#fff}
+.tile .ti svg{width:24px;height:24px;fill:currentColor}
+.tile span{display:block;font-size:.8rem;color:#e8e8e8}.tile b{display:block;font-size:1.55rem;line-height:1.15}
+.panel h4::before{content:"";display:inline-block;width:10px;height:14px;background:var(--red);margin-right:8px;border-radius:2px}
+.av2{background:var(--red);border:0;font-weight:800;color:#fff}
+.sub{display:block;color:var(--mut);font-size:11px;font-style:italic}
+.cam{position:relative;border-radius:16px;overflow:hidden;background:#111;border:1px solid var(--line);min-height:260px}
+.cam #reader{border:0;border-radius:0}
+.live{position:absolute;top:10px;left:10px;z-index:2;background:rgba(0,0,0,.65);padding:6px 12px;border-radius:99px;font-size:13px}
+.live[hidden]{display:none}
+.live::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#2ecc71;margin-right:7px}
+.cn{position:absolute;width:34px;height:34px;border:4px solid #fff;z-index:2;pointer-events:none}
+.tl{top:16%;left:14%;border-right:0;border-bottom:0;border-top-left-radius:10px}.tr{top:16%;right:14%;border-left:0;border-bottom:0;border-top-right-radius:10px}
+.bl{bottom:16%;left:14%;border-right:0;border-top:0;border-bottom-left-radius:10px}.br{bottom:16%;right:14%;border-left:0;border-top:0;border-bottom-right-radius:10px}
+.beam{position:absolute;left:14%;right:14%;top:50%;height:3px;background:#2ecc71;box-shadow:0 0 14px 3px #2ecc71;z-index:2;pointer-events:none;animation:beam 2.4s ease-in-out infinite alternate}
+@keyframes beam{from{top:22%}to{top:78%}}
+@media (prefers-reduced-motion:reduce){.beam{animation:none}}
+.banner{background:linear-gradient(135deg,#27b24a,#18862f);border-radius:14px;padding:14px;font-weight:800;font-size:1.15rem;text-align:center;margin-bottom:10px}.banner.dup{background:linear-gradient(135deg,#ff9a1f,#d9730a)}
+.mcard{background:#141414;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left}
+.mrow{display:flex;gap:12px;align-items:center;margin-bottom:8px}.mrow .av{width:54px;height:54px;flex:none;border-radius:50%;border:2px solid #2ecc71;display:grid;place-items:center;font-weight:800;font-size:1.3rem;background:#1c1c1c}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}.kv span{color:var(--mut)}
+.acts{display:grid;gap:10px;margin-top:12px}.acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px}.acts small{font-weight:400;font-size:12px;opacity:.85}
+.acts .blue{background:linear-gradient(135deg,#1e63ff,#1445b8)}
+.hbtns{display:flex;gap:8px;align-items:center}
+.bell{position:relative}
+.badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:11px;font-style:normal;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.bell.ring svg{animation:bell 1.4s ease-in-out 2;transform-origin:50% 10%}
+@keyframes bell{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+.note{border-left:3px solid var(--mut);background:#141414;border-radius:10px;padding:10px 12px;margin-bottom:8px}.note.bad{border-color:#ff3b3b}.note.warn{border-color:#ff9a1f}.note b{display:block}.note small{color:var(--mut)}
+.cam.flash{animation:flashg .8s ease-out}.cam.flash-o{animation:flasho .8s ease-out}
+@keyframes flashg{from{box-shadow:0 0 0 0 rgba(46,204,113,.9)}to{box-shadow:0 0 0 26px rgba(46,204,113,0)}}
+@keyframes flasho{from{box-shadow:0 0 0 0 rgba(255,154,31,.9)}to{box-shadow:0 0 0 26px rgba(255,154,31,0)}}
+@media (prefers-reduced-motion:reduce){.bell.ring svg,.cam.flash,.cam.flash-o{animation:none}}
+@media (min-width:900px){.acts{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:900px){
+.wrap{max-width:none;margin:0;padding:84px 24px 32px 262px}
+.top{position:fixed;top:0;left:0;right:0;z-index:5;background:#000;border-bottom:1px solid #6b0f12;padding:14px 24px}
+nav{top:0;right:auto;bottom:0;width:230px;flex-direction:column;justify-content:flex-start;padding:84px 12px 12px;border-top:0;border-right:1px solid #2a2a2a}
+nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:52px;border-radius:10px;font-size:15px;padding:0 14px;margin-bottom:6px}
+nav button.on{background:var(--red);color:#fff}
+.grid3{grid-template-columns:repeat(4,1fr)}.c6{grid-column:span 2}
+.panels{grid-template-columns:repeat(3,1fr)}.panels .panel:first-child{grid-column:span 2}
+}
+
+/* Interface-first build refinements */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:8px 0 18px}
+.page-head h2{margin:3px 0 5px}
+.eyebrow{font-size:11px;letter-spacing:.2em;color:var(--red2);font-weight:700}
+.muted,.page-head .muted{color:var(--mut);font-size:13px}
+.module-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.module-card{width:100%;display:flex;align-items:center;gap:14px;text-align:left;min-height:86px;border-radius:16px;background:linear-gradient(120deg,#1a0b0c,#100d0d);border:1px solid #432122;box-shadow:none;padding:14px}
+.module-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#351012;color:#ff6a5f;font-size:24px;flex:none}
+.module-copy{display:grid;gap:4px;flex:1}
+.module-copy b{font-size:15px}
+.module-copy small{font-size:12px;color:var(--mut);font-weight:400}
+.module-arrow{font-size:28px;color:var(--mut)}
+.info-card{background:#12090a;border:1px solid #432122;border-radius:14px;margin-top:16px}
+.info-card p{font-size:13px;color:var(--mut);margin:7px 0 12px}
+.form-grid{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0 14px}
+.form-grid label,.card label{display:block;color:var(--mut);font-size:12px}
+.form-grid input,.form-grid select,.card label input{display:block}
+.section-title{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-size:17px}
+.list-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:13px;margin-bottom:9px;background:rgba(20,14,14,.7)}
+.list-card>div{min-width:0;display:grid;gap:4px}
+.list-card small{color:var(--mut);font-size:12px}
+.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.report-card{padding:15px;border:1px solid var(--line);border-radius:14px;background:#120d0d;min-width:0}
+.report-card small{display:block;color:var(--mut);font-size:12px;margin-bottom:8px}
+.report-card b{font-size:22px;overflow-wrap:anywhere}
+.report-note{font-size:12px;margin-top:14px}
+.empty-state{padding:24px;text-align:center;color:var(--mut);border:1px dashed #563334;border-radius:14px}
+.nav-more{display:inline-block;font-size:17px;letter-spacing:2px;margin-right:2px}
+@media(min-width:620px){.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.report-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.wrap{max-width:1500px;margin-left:auto;margin-right:auto}.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:899px){nav{overflow-x:auto;justify-content:space-around}nav button{min-width:62px;white-space:nowrap}}
+
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+// Supabase project settings are stored on this device. Use the publishable/anon key only.
+// NEVER put a service_role or secret key in a browser/mobile app.
+let SUPABASE_URL = localStorage.getItem("gm_supabase_url") || "";
+let SUPABASE_ANON_KEY = localStorage.getItem("gm_supabase_anon") || "";
+
+
+
+const DB = { get: t => { try { return JSON.parse(localStorage.getItem("gm_" + t)) || []; } catch (e) { return []; } }, set: (t, v) => { try { localStorage.setItem("gm_" + t, JSON.stringify(v)); } catch (e) { toast("Storage is blocked or full. Data was not saved."); } } };
+class Q {
+  constructor(t) { this.t = t; this.fl = []; this.op = "select"; }
+  select(c, o) { this.cols = c || "*"; this.head = o?.head; return this; }
+  insert(d) { this.op = "insert"; this.d = d; return this; }
+  update(d) { this.op = "update"; this.d = d; return this; }
+  delete() { this.op = "delete"; return this; }
+  eq(k, v) { this.fl.push(r => r[k] === v); return this; }
+  gte(k, v) { this.fl.push(r => r[k] >= v); return this; }
+  order(k, o) { this.ob = k; this.asc = o?.ascending !== false; return this; }
+  limit(n) { this.lm = n; return this; }
+  then(ok, bad) { return Promise.resolve().then(() => this.run()).then(ok, bad); }
+  run() {
+    const all = DB.get(this.t), hit = r => this.fl.every(f => f(r)), res = { data: null, error: null };
+    if (this.op === "insert") { all.push({ id: crypto.randomUUID(), created_at: new Date().toISOString(), ...(this.t === "payments" ? { status: "paid", method: "cash", paid_on: today() } : {}), ...this.d }); DB.set(this.t, all); return res; }
+    if (this.op === "update") { all.forEach(r => hit(r) && Object.assign(r, this.d)); DB.set(this.t, all); return res; }
+    if (this.op === "delete") { const gone = all.filter(hit).map(r => r.id); DB.set(this.t, all.filter(r => !hit(r))); if (this.t === "members") ["attendance", "payments"].forEach(t => DB.set(t, DB.get(t).filter(r => !gone.includes(r.member_id)))); return res; }
+    let rows = all.filter(hit);
+    if (this.ob) rows.sort((a, b) => (a[this.ob] > b[this.ob] ? 1 : a[this.ob] < b[this.ob] ? -1 : 0) * (this.asc ? 1 : -1));
+    if (this.lm) rows = rows.slice(0, this.lm);
+    if (this.t === "payments" && /members\(/.test(this.cols)) { const ms = DB.get("members"); rows = rows.map(r => ({ ...r, members: { name: ms.find(m => m.id === r.member_id)?.name } })); }
+    return { data: this.head ? null : rows, count: rows.length, error: null };
+  }
+}
+const lsb = {
+  from: t => new Q(t), auth: { onAuthStateChange() {}, signOut: async () => {} },
+  rpc: async (fn, a) => {
+    const m = DB.get("members").find(x => x.id === a.p_member);
+    if (!m) return { data: { ok: false, error: "Member not found" }, error: null };
+    const expired = m.expiry_date < today();
+    if (expired) return { data: { ok: false, name: m.name, expired: true, error: "Membership expired. Renew the membership before marking attendance." }, error: null };
+    const at = DB.get("attendance"), dup = at.some(x => x.member_id === m.id && x.att_date === today());
+    if (!dup) { at.push({ id: crypto.randomUUID(), member_id: m.id, att_date: today(), checked_in_at: new Date().toISOString(), method: a.p_method }); DB.set("attendance", at); }
+    return { data: { ok: true, name: m.name, duplicate: dup, expired: false }, error: null };
+  }
+};
+let REMOTE = false;
+let sb = lsb;
+function initSupabase() {
+  REMOTE = !!(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
+  sb = REMOTE ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  }) : lsb;
+  return REMOTE;
+}
+function seedPlans() { if (!DB.get("plans").length) DB.set("plans", [["Monthly", 1], ["Quarterly", 3], ["Half-yearly", 6], ["Yearly", 12]].map(([name, months]) => ({ id: crypto.randomUUID(), gym_id: "local", name, months, price: 0 }))); }
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ICON = { home: '<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>', members: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M1 21c0-4 3.5-6 8-6s8 2 8 6zM17 4a4 4 0 010 8z"/></svg>', scan: '<svg class="s" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/></svg>', pay: '<svg viewBox="0 0 24 24"><path d="M4 5h16a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V7a2 2 0 012-2zm-2 5v2h20v-2z"/></svg>' };
+const TI = ['<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><circle cx="18" cy="9" r="3"/><path d="M1 21c0-4 3.5-6 8-6s8 2 8 6zM16 15c4 0 7 1.5 7 5h-5c0-2-.8-3.500-2-5z"/></svg>', '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1.500 14.500L6 12l1.500-1.500 3 3 6-6L18 9z"/></svg>', '<svg viewBox="0 0 24 24"><path d="M6 2h12v5l-4 5 4 5v5H6v-5l4-5-4-5z"/></svg>', '<svg viewBox="0 0 24 24"><path d="M5 3h2V1h2v2h6V1h2v2h2a2 2 0 012 2v15a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zm0 6v11h14V9z"/></svg>', '<svg viewBox="0 0 24 24"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/></svg>', '<svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 012-2h14v3h-2V6H5v1h16v12a2 2 0 01-2 2H5a2 2 0 01-2-2zm14 7v3h4v-3z"/></svg>', '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M1 21c0-4 3.500-6 8-6s8 2 8 6zM19 6v3h3v2h-3v3h-2v-3h-3V9h3V6z"/></svg>'];
+let soundOn = localStorage.getItem("gm_snd") !== "off", AC, AL = { out: [], nt: [] };
+const BELL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 22a2.500 2.500 0 002.400-2H9.600A2.500 2.500 0 0012 22zm7-6v-5a7 7 0 00-5.500-6.800V3a1.500 1.500 0 00-3 0v1.200A7 7 0 005 11v5l-2 2v1h18v-1z"/></svg>';
+function sfx(k) {
+  if (!soundOn) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume();
+    const seq = { ok: [[660, 0], [990, .12]], dup: [[330, 0], [330, .16]], err: [[180, 0], [140, .16]], ping: [[880, 0], [1320, .1]] }[k] || [];
+    seq.forEach(([f, d]) => { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + d; o.type = k === "err" ? "sawtooth" : "sine"; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.25, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .18); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .2); });
+    navigator.vibrate?.(k === "ok" ? 60 : k === "err" ? [80, 60, 80] : 40);
+  } catch (e) {}
+}
+function notify(title, body) { sfx("ping"); toast(title + ": " + body); }
+async function alerts() {
+  const out = [], t = today(), in7 = new Date(Date.now() + 7 * 864e5).toLocaleDateString("en-CA");
+  members.forEach(m => { if (m.expiry_date < t) out.push({ k: "bad", h: "Membership expired", s: `${m.name} expired on ${m.expiry_date}` }); else if (m.expiry_date <= in7) out.push({ k: "warn", h: "Membership expiring", s: `${m.name} expires on ${m.expiry_date}` }); });
+  ((await sb.from("payments").select("*").eq("status", "pending")).data || []).forEach(p => out.push({ k: "warn", h: "Payment reminder", s: `${members.find(m => m.id === p.member_id)?.name || "Member"}: ${money(p.amount)} pending` }));
+  const nt = (await sb.from("notifications").select("*").order("created_at", { ascending: false }).limit(20)).data || [];
+  return { out, nt };
+}
+async function notes() {
+  const { out, nt } = AL;
+  $("#view").innerHTML = `<h2>Notifications</h2><div class="card pop"><b>Post announcement</b><input id="an" placeholder="e.g. Gym closed on 26 Dec" maxlength="140"><button id="ap" style="width:100%">Send announcement</button></div><h3>Reminders</h3>${out.map(a => `<div class="note ${a.k}"><b>${esc(a.h)}</b><small>${esc(a.s)}</small></div>`).join("") || "<p><small>No reminders. Everything is up to date.</small></p>"}<h3>Announcements and renewals</h3>${nt.map(n => `<div class="note"><b>${esc(n.message)}</b><small>${new Date(n.created_at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></div>`).join("") || "<p><small>None yet.</small></p>"}`;
+  $("#ap").onclick = async () => { const v = $("#an").value.trim(); if (v.length < 3) return toast("Write the announcement first"); await sb.from("notifications").insert({ gym_id: G.id, message: "Announcement: " + v }); sfx("ok"); await show("notes"); toast("Announcement posted"); };
+}
+const COL = ["#e50914", "#1e63ff", "#27b24a", "#ff9a1f", "#8a3ffc"];
+const fmtK = x => x >= 1000 ? (x / 1000).toFixed(1).replace(".0", "") + "K" : String(Math.round(x));
+const lineC = (v, l) => { const n = v.length, mx = Math.max(...v, 1), X = i => 24 + i * (252 / (n - 1)), Y = x => 108 - x / mx * 84, pts = v.map((x, i) => X(i) + "," + Y(x)).join(" "); return `<svg viewBox="0 0 300 140" class="chart"><polygon points="${X(0)},108 ${pts} ${X(n - 1)},108" fill="rgba(229,9,20,.22)"/><polyline points="${pts}" fill="none" stroke="#e50914" stroke-width="2.5"/>${v.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x)}" r="3.5" fill="#fff" stroke="#e50914" stroke-width="2"/><text x="${X(i)}" y="${Y(x) - 8}" text-anchor="middle" font-size="9" fill="#ddd">${x}</text><text x="${X(i)}" y="128" text-anchor="middle" font-size="9" fill="#999">${l[i]}</text>`).join("")}</svg>`; };
+const barC = (v, l) => { const mx = Math.max(...v, 1); return `<svg viewBox="0 0 300 140" class="chart">${v.map((x, i) => { const h = x / mx * 84, cx = 25 + i * 50; return `<rect x="${cx - 16}" y="${108 - h}" width="32" height="${h}" rx="3" fill="#e50914"/><text x="${cx}" y="${100 - h}" text-anchor="middle" font-size="9" fill="#ddd">${fmtK(x)}</text><text x="${cx}" y="126" text-anchor="middle" font-size="9" fill="#999">${l[i]}</text>`; }).join("")}</svg>`; };
+const donutC = (items, center) => { const tot = items.reduce((s, i) => s + i.v, 0), C = 2 * Math.PI * 40; let off = 0; const segs = tot ? items.map((it, i) => { const len = it.v / tot * C, el = `<circle r="40" cx="60" cy="60" fill="none" stroke="${COL[i % 5]}" stroke-width="16" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`; off += len; return el; }).join("") : '<circle r="40" cx="60" cy="60" fill="none" stroke="#2a2a2a" stroke-width="16"/>'; return `<div class="donut"><svg viewBox="0 0 120 120">${segs}<text x="60" y="65" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${center}</text></svg><div class="leg">${items.map((it, i) => `<div><i style="background:${COL[i % 5]}"></i>${esc(it.n)}<b>${it.v}</b></div>`).join("")}</div></div>`; };
+const ring = (t, inner) => `<div class="ring"><svg viewBox="0 0 200 200"><defs><path id="rc" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"/></defs><text font-size="9" letter-spacing="3" fill="currentColor"><textPath href="#rc">${t.repeat(2)}</textPath></text></svg><div class="mid">${inner}</div></div>`;
+const today = () => new Date().toLocaleDateString("en-CA");
+const money = n => "₹" + Number(n || 0).toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+let P, G, plans = [], members = [], tab = "home", scanner = null, busy = false;
+
+function toast(m) { const t = $("#toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = "none", 3000); }
+async function stopScan() { if (scanner) { try { await scanner.stop(); } catch (e) {} scanner = null; } }
+
+// ---------- Auth ----------
+function authView(mode = "in") {
+  $("#app").innerHTML = `<div class="hero">${ring("TRAIN · TRACK · RENEW · REPEAT · ", '<h1 class="logo">Gym<br><i>Master</i></h1>')}<div class="card auth center pop"><p style="color:var(--mut);font-family:var(--serif);font-style:italic">${mode === "up" ? "Register your gym" : mode === "reset" ? "Reset your password" : "Sign in to your gym"}</p>
+  ${mode === "up" ? '<input id="gn" placeholder="Gym name" maxlength="80"><input id="fn" placeholder="Your name">' : ""}
+  <input id="em" type="email" placeholder="Email" autocomplete="email">
+  ${mode !== "reset" ? '<input id="pw" type="password" placeholder="Password (min 8 characters)" autocomplete="current-password">' : ""}
+  <button style="width:100%;margin-top:8px" id="go">${mode === "up" ? "Create account" : mode === "reset" ? "Send reset link" : "Sign in"}</button>
+  <p style="margin-top:14px;font-size:14px">${mode === "in" ? '<a href="#" id="a1">Create gym account</a> · <a href="#" id="a2">Forgot password?</a>' : '<a href="#" id="a1">Back to sign in</a>'}</p></div></div>`;
+  $("#a1").onclick = e => { e.preventDefault(); authView(mode === "in" ? "up" : "in"); };
+  if ($("#a2")) $("#a2").onclick = e => { e.preventDefault(); authView("reset"); };
+  $("#go").onclick = async () => {
+    const email = $("#em").value.trim(), pw = $("#pw")?.value || "";
+    if (!/^\S+@\S+\.\S+$/.test(email)) return toast("Enter a valid email address");
+    if (mode !== "reset" && pw.length < 8) return toast("Password must be at least 8 characters");
+    let r;
+    if (mode === "up") {
+      if ($("#gn").value.trim().length < 2) return toast("Enter your gym name");
+      r = await sb.auth.signUp({ email, password: pw, options: { data: { gym_name: $("#gn").value.trim(), full_name: $("#fn").value.trim() } } });
+      if (!r.error) toast("Account created. If asked, confirm your email, then sign in.");
+    } else if (mode === "reset") {
+      r = await sb.auth.resetPasswordForEmail(email); if (!r.error) toast("Reset link sent. Check your email.");
+    } else r = await sb.auth.signInWithPassword({ email, password: pw });
+    if (r.error) toast(r.error.message); else if (mode === "in") boot();
+  };
+}
+
+async function boot() { initSupabase(); if (REMOTE) return bootRemote(); P = { role: "owner" }; G = { id: "local", name: localStorage.getItem("gm_name") || "My Gym", status: "active" }; seedPlans(); tab = "home"; await show(); if (AL.out.length) notify("Reminders", AL.out.length + " items need attention"); }
+async function bootRemote() {
+  let authResult;
+  try { authResult = await sb.auth.getUser(); } catch (e) { toast("Could not reach Supabase. Check your internet and project URL."); return authView(); }
+  const user = authResult?.data?.user;
+  if (!user) return authView();
+  const { data, error } = await sb.from("profiles").select("*, gyms(*)").eq("id", user.id).single();
+  if (error || !data) return toast("Could not load your profile"), authView();
+  P = data; G = data.gyms;
+  if (P.role !== "super_admin" && G.status !== "active") {
+    $("#app").innerHTML = `<div class="card center"><h2>${G.status === "pending" ? "Waiting for approval" : "Account " + esc(G.status)}</h2><p style="color:var(--mut)">${G.status === "pending" ? "The platform admin must approve your gym before you can use it." : "Contact the platform admin to restore access."}</p><br><button id="lo">Log out</button></div>`;
+    return $("#lo").onclick = logout;
+  }
+  tab = P.role === "super_admin" ? "admin" : "home"; show();
+}
+async function logout() { if (REMOTE) { await stopScan(); await sb.auth.signOut(); return authView(); } const n = (prompt("Gym name", G.name) || "").trim(); if (n.length > 1) { try { localStorage.setItem("gm_name", n); } catch (e) {} G.name = n; show(); } }
+
+// ---------- Shell ----------
+async function loadData() {
+  if (P.role === "super_admin") return;
+  [plans, members] = await Promise.all([
+    sb.from("plans").select("*").order("months").then(r => r.data || []),
+    sb.from("members").select("*").order("created_at", { ascending: false }).then(r => r.data || [])]);
+}
+async function show(t) {
+  if (t) tab = t; await stopScan(); await loadData(); AL = P.role === "super_admin" ? { out: [], nt: [] } : await alerts();
+  const tabs = P.role === "super_admin" ? [["admin", "Gyms"]] : [["home", "Home"], ["members", "Members"], ["scan", "Scan"], ["pay", "Payments"], ["more", "More"]];
+
+  $("#app").innerHTML = `<div class="top"><div><div class="logo2">GYM <b>MASTER</b></div><small class="sub">GYM MANAGEMENT WORKSPACE</small></div><div class="hbtns"><button class="icon-btn" id="snd" aria-label="Sound">${soundOn ? "♪" : "✕"}</button><button class="icon-btn bell ${AL.out.length ? "ring" : ""}" id="bl" aria-label="Notifications">${BELL}${AL.out.length ? `<i class="badge">${AL.out.length}</i>` : ""}</button><button class="icon-btn av2" id="lo" aria-label="Gym name">${esc((G?.name?.[0] || "G").toUpperCase())}</button></div></div><div id="view" class="pop"></div><nav>${tabs.map(([k, l]) => `<button class="${k === tab ? "on" : ""}" data-t="${k}">${ICON[k] || (k === "more" ? '<span class="nav-more">•••</span>' : "")}${l}</button>`).join("")}</nav>
+  `;
+  $("#lo").onclick = logout;
+  document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.t));
+  $("#bl").onclick = () => show("notes"); $("#snd").onclick = () => { soundOn = !soundOn; try { localStorage.setItem("gm_snd", soundOn ? "on" : "off"); } catch (e) {} sfx("ping"); show(tab); };
+  await ({ home, members: membersView, scan, pay, admin, notes, more, plansView, reportsView, staffView, settingsView })[tab]();
+}
+const status = m => m.expiry_date >= today() ? ["Active", "ok"] : ["Expired", "bad"];
+
+// ---------- Home ----------
+async function home() {
+  const m0 = today().slice(0, 8) + "01";
+  const [att, pays] = await Promise.all([
+    sb.from("attendance").select("id", { count: "exact", head: true }).eq("att_date", today()),
+    sb.from("payments").select("amount,status,paid_on").gte("paid_on", m0)]);
+  const all = await sb.from("payments").select("amount").eq("status", "pending");
+  const income = (pays.data || []).filter(p => p.status === "paid").reduce((s, p) => s + +p.amount, 0);
+  const pending = (all.data || []).reduce((s, p) => s + +p.amount, 0);
+  const act = members.filter(m => m.expiry_date >= today()).length;
+  const soon = members.filter(m => m.expiry_date >= today() && m.expiry_date <= new Date(Date.now() + 7 * 864e5).toLocaleDateString("en-CA"));
+  const hist = (await sb.from("payments").select("amount,status,paid_on,member_id")).data || [];
+  const rec = (await sb.from("attendance").select("*").order("checked_in_at", { ascending: false }).limit(6)).data || [];
+  const mo = []; for (let i = 5; i >= 0; i--) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); mo.push(d.toLocaleDateString("en-CA").slice(0, 7)); }
+  const lbl = mo.map(k => new Date(k + "-15").toLocaleString(undefined, { month: "short" }));
+  const growth = mo.map(k => members.filter(m => m.start_date.slice(0, 7) <= k).length);
+  const inc = mo.map(k => hist.filter(p => p.status === "paid" && p.paid_on.slice(0, 7) === k).reduce((s, p) => s + +p.amount, 0));
+  const present = att.count || 0, absent = Math.max(act - present, 0), rate = act ? Math.round(present / act * 100) : 0;
+  const nm = id => members.find(m => m.id === id)?.name || "Member";
+  const feed = [...rec.map(r => ({ t: r.checked_in_at, s: "Attendance - " + nm(r.member_id) })), ...hist.map(p => ({ t: p.paid_on + "T12:00:00", d: 1, s: "Payment " + (p.status === "paid" ? "received" : "pending") + " - " + money(p.amount) + " - " + nm(p.member_id) })), ...members.map(m => ({ t: m.created_at, s: "New member - " + m.name }))].sort((a, b) => b.t < a.t ? -1 : 1).slice(0, 6).map(f => ({ ...f, w: new Date(f.t).toLocaleString(undefined, f.d ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) }));
+  const panel = (t, b) => `<div class="panel"><h4>${t}</h4>${b}</div>`;
+  const panels = `<div class="panels">${panel("Membership growth", lineC(growth, lbl))}${panel("Attendance today", donutC([{ n: "Present", v: present }, { n: "Absent", v: absent }], rate + "%"))}${panel("Income report", barC(inc, lbl))}${panel("Membership plans", donutC(plans.map(p => ({ n: p.name, v: members.filter(m => m.plan_id === p.id).length })), members.length))}${panel("Recent activity", feed.length ? feed.map(f => `<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span>${esc(f.s)}</span><small>${esc(f.w)}</small></div>`).join("") : "<small>Nothing yet. Activity shows up here.</small>")}</div>`;
+  let ci = 0; const st = (n, l) => { const i = ci++ % 7; return `<div class="tile c${i}"><div class="ti">${TI[i]}</div><div><span>${l}</span><b>${n}</b></div></div>`; };
+  $("#view").innerHTML = `<h2 style="margin:6px 0 2px">Welcome back, ${esc(G.name)}!</h2><p style="margin-bottom:12px;color:var(--mut)">Keep pushing your limits</p><div class="grid3">${st(members.length, "Total members")}${st(act, "Active")}${st(members.length - act, "Expired")}${st(att.count || 0, "Today's attendance")}${st(money(income), "Income this month")}${st(money(pending), "Pending payments")}${st(members.filter(m => m.created_at.slice(0, 7) === m0.slice(0, 7)).length, "New this month")}</div>
+  <h3>Quick actions</h3><div class="actions"><button id="q1">+ Add member</button><button id="q2">Scan QR</button><button id="q3">Payments</button></div><h3>Overview</h3>${panels}
+  ${soon.length ? `<div class="card" style="margin-top:12px"><b>Expiring within 7 days</b>${soon.map(m => `<div class="row"><span>${esc(m.name)}</span><small>${m.expiry_date}</small></div>`).join("")}</div>` : ""}`;
+  $("#q1").onclick = () => { tab = "members"; show().then(() => memberForm()); };
+  $("#q2").onclick = () => show("scan"); $("#q3").onclick = () => show("pay");
+}
+
+// ---------- Members ----------
+function membersView(q = "", filter = "all") {
+  const list = members.filter(m => {
+    const matches = (m.name + " " + (m.phone || "")).toLowerCase().includes(q.toLowerCase());
+    const active = m.expiry_date >= today();
+    return matches && (filter === "all" || (filter === "active" && active) || (filter === "expired" && !active));
+  });
+  $("#view").innerHTML = `<div class="page-head"><div><p class="eyebrow">MEMBER DIRECTORY</p><h2>Members</h2><p class="muted">${members.length} registered members · ${members.filter(m=>m.expiry_date>=today()).length} active</p></div><button id="add">+ Add member</button></div>
+  <div class="card"><input id="q" placeholder="Search by name or phone" value="${esc(q)}"><select id="memberFilter"><option value="all" ${filter==="all"?"selected":""}>All members</option><option value="active" ${filter==="active"?"selected":""}>Active only</option><option value="expired" ${filter==="expired"?"selected":""}>Expired only</option></select><button class="ghost" id="exportMembers" style="width:100%;margin-top:8px">Export member list (CSV)</button></div><div id="form"></div>
+  ${list.length ? list.map(m => { const [st, c] = status(m); return `<div class="list-card"><div><b>${esc(m.name)}</b><small>${esc(m.phone || "No phone")} · Expires ${esc(m.expiry_date)}</small></div><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end"><span class="tag ${c}">${st}</span><button class="ghost sm" data-id="${m.id}">Open</button></div></div>`; }).join("") : '<div class="empty-state">No members match this filter.</div>'}`;
+  $("#q").oninput = e => { const v = e.target.value; membersView(v, $("#memberFilter").value); $("#q").focus(); $("#q").setSelectionRange(v.length, v.length); };
+  $("#memberFilter").onchange = e => membersView($("#q").value, e.target.value);
+  $("#add").onclick = () => memberForm();
+  $("#exportMembers").onclick = () => downloadCSV("gym-master-members.csv", ["Name","Phone","Start date","Expiry date","Status"], members.map(m=>[m.name,m.phone||"",m.start_date,m.expiry_date,m.expiry_date>=today()?"Active":"Expired"]));
+  document.querySelectorAll("[data-id]").forEach(b => b.onclick = () => profile(b.dataset.id));
+}
+function memberForm() {
+  $("#form").innerHTML = `<div class="card pop"><input id="mn" placeholder="Full name" maxlength="80"><input id="mp" type="tel" placeholder="Phone"><select id="mpl">${plans.map(p => `<option value="${p.id}">${esc(p.name)} (${p.months} mo)</option>`).join("")}</select><input id="ms" type="date" value="${today()}"><button id="sv" style="width:100%;margin-top:6px">Save member</button></div>`;
+  $("#sv").onclick = async () => {
+    const name = $("#mn").value.trim(), plan = plans.find(p => p.id === $("#mpl").value), start = $("#ms").value;
+    if (name.length < 2 || !start || !plan) return toast("Enter a name, plan and start date");
+    const d = new Date(start); d.setMonth(d.getMonth() + plan.months);
+    const { error } = await sb.from("members").insert({ gym_id: G.id, name, phone: $("#mp").value.trim(), plan_id: plan.id, start_date: start, expiry_date: d.toLocaleDateString("en-CA") });
+    if (error) return toast(error.message); toast("Member saved"); show("members");
+  };
+}
+async function profile(id) {
+  const m = members.find(x => x.id === id);
+  const [a, p] = await Promise.all([sb.from("attendance").select("att_date").eq("member_id", id).order("att_date", { ascending: false }).limit(10), sb.from("payments").select("*").eq("member_id", id).order("paid_on", { ascending: false })]);
+  const qr = qrcode(0, "M"); qr.addData(m.id); qr.make();
+  $("#form").innerHTML = `<div class="card pop"><div class="row"><b>${esc(m.name)}</b><button class="ghost sm" id="cl">Close</button></div><small>${esc(m.phone || "")} · ${m.start_date} to ${m.expiry_date}</small>
+  <div class="qr">${qr.createSvgTag(6, 0)}</div><p class="center"><small>Member QR code. Show it at the door.</small></p>
+  <div class="grid"><button id="ed" class="ghost">Edit details</button><button id="rn">Renew</button><button class="ghost" id="dl">Delete</button></div>
+  <p style="margin-top:10px"><b>Attendance</b><br><small>${(a.data || []).map(x => x.att_date).join(", ") || "None yet"}</small></p>
+  <p><b>Payments</b></p>${(p.data || []).map(x => `<div class="row"><small>${x.paid_on} · ${esc(x.method)}</small><span>${money(x.amount)} <span class="tag">${x.status}</span></span></div>`).join("") || "<small>None yet</small>"}</div>`;
+  $("#cl").onclick = () => $("#form").innerHTML = "";
+  $("#ed").onclick = () => {
+    $("#form").innerHTML = `<div class="card pop"><h3>Edit member</h3><label>Full name<input id="editName" maxlength="80" value="${esc(m.name)}"></label><label>Phone<input id="editPhone" type="tel" value="${esc(m.phone||"")}"></label><label>Expiry date<input id="editExpiry" type="date" value="${esc(m.expiry_date)}"></label><button id="saveEdit" style="width:100%">Save changes</button><button class="ghost" id="cancelEdit" style="width:100%;margin-top:8px">Cancel</button></div>`;
+    $("#cancelEdit").onclick=()=>profile(id);
+    $("#saveEdit").onclick=async()=>{const name=$("#editName").value.trim(),expiry=$("#editExpiry").value;if(name.length<2||!expiry)return toast("Enter a valid name and expiry date");const {error}=await sb.from("members").update({name,phone:$("#editPhone").value.trim(),expiry_date:expiry}).eq("id",id);if(error)return toast(error.message);toast("Member updated");await show("members");profile(id);};
+  };
+  $("#dl").onclick = async () => { if (!confirm(`Delete ${m.name} and all their records?`)) return; const { error } = await sb.from("members").delete().eq("id", id); error ? toast(error.message) : (toast("Member deleted"), show("members")); };
+  $("#rn").onclick = async () => {
+    const plan = plans.find(x => x.id === m.plan_id) || plans[0];
+    const base = new Date(m.expiry_date >= today() ? m.expiry_date : today()); base.setMonth(base.getMonth() + plan.months);
+    const { error } = await sb.from("members").update({ expiry_date: base.toLocaleDateString("en-CA") }).eq("id", id);
+    if (error) return toast(error.message);
+    await sb.from("notifications").insert({ gym_id: G.id, message: `${m.name} renewed until ${base.toLocaleDateString("en-CA")}` });
+    toast("Renewed. Record the payment next."); show("pay");
+  };
+}
+
+// ---------- Scan ----------
+async function scan() {
+  $("#view").innerHTML = `<h2>QR scanner</h2><p style="color:var(--mut);margin-bottom:10px">Scan member QR code for attendance</p>
+  <div class="cam"><div id="reader"></div><span class="live" id="cs" hidden>Camera active</span><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i><i class="beam"></i></div>
+  <div id="res" class="card center" style="margin-top:12px">Point the camera at a member QR code.</div>
+  <div class="card"><b>Manual QR fallback</b><p class="muted" style="margin:5px 0 8px">If the camera is unavailable, enter the member QR ID from their profile.</p><input id="manualQrId" placeholder="Member QR ID"><button id="manualQrGo" style="width:100%">Verify and mark attendance</button></div>
+  <div class="acts"><button class="blue" id="man">Manual attendance<small>Add attendance manually</small></button><button class="ghost" id="hist">Attendance history<small>Check past records</small></button><button id="cl2">Close scanner<small>Back to dashboard</small></button></div><div id="extra"></div>`;
+  $("#cl2").onclick = () => show("home");
+  $("#manualQrGo").onclick = () => { const id=$("#manualQrId").value.trim(); if(!id)return toast("Enter a member QR ID"); record(id,"manual-qr"); };
+  $("#man").onclick = () => {
+    $("#extra").innerHTML = `<div class="card pop"><b>Manual attendance</b><select id="mm">${members.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join("")}</select><button id="mk" style="width:100%">Mark present</button></div>`;
+    $("#mk").onclick = () => $("#mm").value ? record($("#mm").value, "manual") : toast("Add a member first");
+  };
+  $("#hist").onclick = async () => {
+    const { data } = await sb.from("attendance").select("*").order("checked_in_at", { ascending: false }).limit(30);
+    $("#extra").innerHTML = `<div class="card pop"><b>Recent attendance</b>${(data || []).map(r => `<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span>${esc(members.find(m => m.id === r.member_id)?.name || "Member")}</span><small>${new Date(r.checked_in_at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · ${esc(r.method)}</small></div>`).join("") || "<p><small>No attendance yet.</small></p>"}</div>`;
+  };
+  try {
+    scanner = new Html5Qrcode("reader");
+    await scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 220 }, txt => { if (!busy) { busy = true; record(txt, "qr").finally(() => setTimeout(() => busy = false, 2500)); } });
+    $("#cs").hidden = false;
+  } catch (e) { const denied = e?.name === "NotAllowedError" || /permission|denied/i.test(String(e)); $("#reader").innerHTML = `<div class="card" style="margin:0;text-align:center"><b>${denied ? "Camera permission needed" : "Camera unavailable"}</b><p style="color:var(--mut);margin:6px 0 10px">${denied ? "Allow camera access so GYM MASTER can scan member QR codes. If no prompt appears, open Settings > Apps > GYM MASTER > Permissions > Camera." : "Check that no other app is using the camera, then try again."}</p><button id="ac">Allow camera</button></div>`; $("#ac").onclick = () => scan(); }
+}
+async function scanOld() {
+  $("#view").innerHTML = `<h2>ATTENDANCE</h2><div id="reader"></div><div id="res" class="card center" style="margin-top:12px">Point the camera at a member QR code.</div>
+  <div class="card"><b>Manual backup</b><select id="mm">${members.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join("")}</select><button id="mk" style="width:100%">Mark present</button></div>`;
+  $("#mk").onclick = () => $("#mm").value ? record($("#mm").value, "manual") : toast("Add a member first");
+  try {
+    scanner = new Html5Qrcode("reader");
+    await scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 220 }, txt => { if (!busy) { busy = true; record(txt, "qr").finally(() => setTimeout(() => busy = false, 2500)); } });
+  } catch (e) { $("#reader").innerHTML = '<div class="card">Camera unavailable. Allow camera permission in Settings, or use manual attendance below.</div>'; }
+}
+async function record(id, method) {
+  id = String(id).trim();
+  if (!/^[0-9a-f-]{36}$/i.test(id)) { sfx("err"); const rr = $("#res"); if (rr) rr.innerHTML = '<b style="color:var(--red2)">Not a GYM MASTER member QR code</b>'; return; }
+  const { data, error } = await sb.rpc("mark_attendance", { p_member: id, p_method: method, p_date: today() });
+  const r = $("#res"); if (!r) return;
+  if (error || !data?.ok) { sfx("err"); r.innerHTML = `<b style="color:var(--red2)">${esc(error?.message || data.error)}</b>`; return; }
+  r.className = "card center pop";
+  r.className = "pop";
+  const mm = members.find(x => x.id === id), pl = plans.find(p => p.id === mm?.plan_id), now = new Date();
+  r.innerHTML = `<div class="banner ${data.duplicate ? "dup" : ""}">${data.duplicate ? "Already checked in today" : "Attendance marked!"}</div><div class="mcard"><div class="mrow"><div class="av">${esc(data.name[0])}</div><div><h2 style="margin:0">${esc(data.name)}</h2><span class="tag ${data.expired ? "bad" : "ok"}">${data.expired ? "Expired member" : "Active member"}</span></div></div><div class="kv"><span>Member ID</span><b>${esc(String(id).slice(0, 8))}</b></div><div class="kv"><span>Plan</span><b>${esc(pl?.name || "-")}</b></div><div class="kv"><span>Expiry date</span><b>${esc(mm?.expiry_date || "-")}</b></div><div class="kv"><span>Date</span><b>${now.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</b></div><div class="kv"><span>Time</span><b>${now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</b></div>${data.expired ? '<p style="color:var(--red2)">Membership expired. Ask for renewal.</p>' : ""}</div>`;
+  sfx(data.duplicate ? "dup" : "ok"); const cm = document.querySelector(".cam"); if (cm) { cm.classList.add(data.duplicate ? "flash-o" : "flash"); setTimeout(() => cm.classList.remove("flash", "flash-o"), 900); }
+}
+
+// ---------- Payments ----------
+async function pay() {
+  const { data } = await sb.from("payments").select("*, members(name)").order("paid_on", { ascending: false }).limit(50);
+  $("#view").innerHTML = `<h2>PAYMENTS</h2><div class="card"><select id="pm">${members.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join("")}</select><input id="pa" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Amount"><select id="pt"><option>cash</option><option>card</option><option>bank transfer</option><option>mobile wallet</option></select><input id="pr" placeholder="Transaction reference (optional)"><select id="ps"><option value="paid">Paid</option><option value="pending">Pending</option></select><button id="sp" style="width:100%">Save payment</button></div>
+  ${(data || []).map(x => `<div class="card row"><div><b>${esc(x.members?.name)}</b><br><small>${x.paid_on} · ${esc(x.method)}${x.reference ? " · " + esc(x.reference) : ""}</small></div><div>${money(x.amount)}<br><span class="tag ${x.status === "paid" ? "ok" : "bad"}">${x.status}</span>${x.status === "pending" ? ` <button class="sm" data-p="${x.id}">Mark paid</button>` : ""}</div></div>`).join("")}`;
+  $("#sp").onclick = async () => {
+    const amount = parseFloat($("#pa").value); if (!$("#pm").value || !(amount > 0)) return toast("Choose a member and enter an amount");
+    const { error } = await sb.from("payments").insert({ gym_id: G.id, member_id: $("#pm").value, amount, method: $("#pt").value, reference: $("#pr").value.trim() || null, status: $("#ps").value });
+    error ? toast(error.message) : (toast("Payment saved"), pay());
+  };
+  document.querySelectorAll("[data-p]").forEach(b => b.onclick = async () => { await sb.from("payments").update({ status: "paid", paid_on: today() }).eq("id", b.dataset.p); pay(); });
+}
+
+
+function downloadCSV(filename, headers, rows) {
+  const cell = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const csv = [headers, ...rows].map(row => row.map(cell).join(",")).join("\r\n");
+  const blob = new Blob(["\ufeff" + csv], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+
+// ---------- Additional application modules (UI-first build) ----------
+function moduleCard(icon, title, desc, target) {
+  return `<button class="module-card" data-module="${target}"><span class="module-icon">${icon}</span><span class="module-copy"><b>${title}</b><small>${desc}</small></span><span class="module-arrow">›</span></button>`;
+}
+async function more() {
+  $("#view").innerHTML = `<div class="page-head"><div><p class="eyebrow">WORKSPACE</p><h2>More tools</h2><p class="muted">Manage the rest of your gym operations.</p></div></div>
+  <div class="module-grid">
+    ${moduleCard("◈","Membership plans","Create and manage membership packages","plansView")}
+    ${moduleCard("▥","Reports & analytics","Review performance and export-ready summaries","reportsView")}
+    ${moduleCard("♙","Staff management","Keep a local staff directory and role list","staffView")}
+    ${moduleCard("⚙","Settings","Gym profile, preferences and app information","settingsView")}
+  </div>
+  <div class="card info-card"><b>Build status</b><p>This is the interface-first build. Online accounts, cloud sync and permission enforcement will be connected in the integration phase.</p><span class="tag">Local prototype · Build 1.3</span></div>`;
+  document.querySelectorAll("[data-module]").forEach(b => b.onclick = () => show(b.dataset.module));
+}
+async function plansView() {
+  const data = (await sb.from("plans").select("*").order("months")).data || [];
+  $("#view").innerHTML = `<div class="page-head"><div><p class="eyebrow">MEMBERSHIPS</p><h2>Plans</h2><p class="muted">Set up packages for your members.</p></div></div>
+  <div class="card"><h3>Create a plan</h3><div class="form-grid"><label>Plan name<input id="planName" placeholder="e.g. Premium Monthly" maxlength="40"></label><label>Duration (months)<input id="planMonths" type="number" min="1" max="36" value="1"></label><label>Price (₹)<input id="planPrice" type="number" min="0" step="1" placeholder="0"></label></div><button id="savePlan">Save plan</button></div>
+  <h3 class="section-title">Available plans <span class="tag">${data.length}</span></h3>
+  ${data.map(p=>`<div class="list-card"><div><b>${esc(p.name)}</b><small>${p.months} month${p.months===1?"":"s"} · ${money(p.price||0)}</small></div><span class="tag">${members.filter(m=>m.plan_id===p.id).length} members</span></div>`).join("") || '<div class="empty-state">No plans created yet.</div>'}`;
+  $("#savePlan").onclick=async()=>{const name=$("#planName").value.trim(),months=Number($("#planMonths").value),price=Number($("#planPrice").value||0);if(name.length<2||!Number.isInteger(months)||months<1||months>36||price<0)return toast("Enter a valid plan name, duration and price");const {error}=await sb.from("plans").insert({gym_id:G.id,name,months,price});if(error)return toast(error.message);toast("Plan saved");show("plansView");};
+}
+async function reportsView() {
+  const [a,p]=await Promise.all([sb.from("attendance").select("*"),sb.from("payments").select("*")]);
+  const attendance=a.data||[], payments=p.data||[], paid=payments.filter(x=>x.status==="paid"), pending=payments.filter(x=>x.status!=="paid");
+  const revenue=paid.reduce((s,x)=>s+Number(x.amount||0),0), due=pending.reduce((s,x)=>s+Number(x.amount||0),0);
+  const rows=[["Total members",members.length],["Active members",members.filter(m=>m.expiry_date>=today()).length],["Attendance records",attendance.length],["Payments received",money(revenue)],["Pending amount",money(due)]];
+  $("#view").innerHTML=`<div class="page-head"><div><p class="eyebrow">BUSINESS OVERVIEW</p><h2>Reports</h2><p class="muted">A snapshot of your gym's recorded activity.</p></div></div><div class="report-grid">${rows.map(([l,v])=>`<div class="report-card"><small>${l}</small><b>${v}</b></div>`).join("")}</div><div class="card"><h3>Payment summary</h3><div class="list-card"><span>Paid transactions</span><b>${paid.length}</b></div><div class="list-card"><span>Pending transactions</span><b>${pending.length}</b></div><div class="list-card"><span>Recorded check-ins</span><b>${attendance.length}</b></div><p class="muted report-note">Reports use data saved in this prototype. Cloud reports and date filters will be connected later.</p><button class="ghost" id="exportPayments" style="width:100%;margin-top:10px">Export payments (CSV)</button></div>`;
+  $("#exportPayments").onclick=()=>downloadCSV("gym-master-payments.csv",["Date","Member","Amount INR","Method","Status","Reference"],payments.map(x=>[x.paid_on,members.find(m=>m.id===x.member_id)?.name||"Member",x.amount,x.method,x.status,x.reference||""]));
+}
+async function staffView() {
+  let data=[];try{data=JSON.parse(localStorage.getItem("gm_staff")||"[]")}catch(e){}
+  $("#view").innerHTML=`<div class="page-head"><div><p class="eyebrow">TEAM</p><h2>Staff</h2><p class="muted">A local directory for your gym team.</p></div></div><div class="card"><h3>Add staff member</h3><div class="form-grid"><label>Full name<input id="staffName" placeholder="Staff name" maxlength="60"></label><label>Role<select id="staffRole"><option>Trainer</option><option>Reception</option><option>Manager</option><option>Other</option></select></label><label>Phone<input id="staffPhone" inputmode="tel" placeholder="Phone number" maxlength="15"></label></div><button id="addStaff">Add staff</button></div><h3 class="section-title">Team members <span class="tag">${data.length}</span></h3>${data.map((s,i)=>`<div class="list-card"><div><b>${esc(s.name)}</b><small>${esc(s.role)} · ${esc(s.phone||"No phone added")}</small></div><button class="sm ghost" data-staff="${i}">Remove</button></div>`).join("")||'<div class="empty-state">Your staff list is empty.</div>'}<div class="info-card card"><b>Permission note</b><p>Staff records are stored only on this device in this build. Login accounts and secure role permissions will be added during backend integration.</p></div>`;
+  $("#addStaff").onclick=()=>{const name=$("#staffName").value.trim();if(name.length<2)return toast("Enter the staff member's name");data.push({name,role:$("#staffRole").value,phone:$("#staffPhone").value.trim()});localStorage.setItem("gm_staff",JSON.stringify(data));show("staffView");};
+  document.querySelectorAll("[data-staff]").forEach(b=>b.onclick=()=>{data.splice(Number(b.dataset.staff),1);localStorage.setItem("gm_staff",JSON.stringify(data));show("staffView");});
+}
+async function settingsView() {
+  $("#view").innerHTML=`<div class="page-head"><div><p class="eyebrow">PREFERENCES</p><h2>Settings</h2><p class="muted">Configure this device's app experience.</p></div></div><div class="card"><h3>Gym profile</h3><label>Gym name<input id="gymNameSetting" maxlength="80" value="${esc(G.name||"My Gym")}"></label><button id="saveGymName">Save gym name</button></div><div class="card"><h3>Supabase cloud connection</h3><p class="muted">Connect this app to your existing gym-master-cloud project. Use the Project URL and publishable/anon key from Supabase → Project Settings → API. Never use a service_role or secret key.</p><label>Project URL<input id="sbUrl" type="url" inputmode="url" placeholder="https://your-project.supabase.co" value="${esc(SUPABASE_URL)}" autocomplete="url"></label><label>Publishable / anon key<input id="sbAnon" type="password" placeholder="Paste your public anon key" value="${esc(SUPABASE_ANON_KEY)}" autocomplete="off"></label><div class="row" style="flex-wrap:wrap;margin-top:8px"><button id="saveSupabase">Save and connect</button><button class="ghost" id="clearSupabase">Disconnect</button></div><p class="muted" style="margin-top:8px">Status: <b>${REMOTE?"Cloud configured on this device":"Local demo mode"}</b>. Saving connection details reloads the app and opens cloud sign-in.</p></div><div class="card"><h3>App preferences</h3><div class="list-card"><span>Sound effects</span><button class="sm ghost" id="toggleSound">${soundOn?"Enabled":"Disabled"}</button></div><div class="list-card"><span>Storage mode</span><span class="tag">${REMOTE?"Cloud connected":"On this device"}</span></div></div><div class="card"><h3>Local data backup</h3><p class="muted">Export a backup of this device's prototype data. Restoring replaces local prototype data on this device.</p><button id="backupData" style="width:100%">Download backup</button><label style="margin-top:12px">Restore backup file<input id="restoreData" type="file" accept="application/json,.json"></label></div><div class="card"><h3>About GYM MASTER</h3><p class="muted">Integration build · Version 1.3</p><p class="muted">Designed for gym owners to manage members, attendance, memberships and payments.</p></div>`;
+  $("#saveGymName").onclick=()=>{const n=$("#gymNameSetting").value.trim();if(n.length<2)return toast("Enter a valid gym name");localStorage.setItem("gm_name",n);G.name=n;toast("Gym name updated");show("settingsView");};
+  $("#saveSupabase").onclick=()=>{
+    const url=$("#sbUrl").value.trim().replace(/\/$/, ""), key=$("#sbAnon").value.trim();
+    if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) return toast("Enter a valid Supabase project URL");
+    if(key.length<20) return toast("Enter the publishable / anon key from Supabase API settings");
+    if(/service_role|secret/i.test(key)) return toast("Do not use a service_role or secret key in this app");
+    localStorage.setItem("gm_supabase_url",url); localStorage.setItem("gm_supabase_anon",key);
+    toast("Connection saved. Opening cloud sign-in…"); setTimeout(()=>location.reload(),500);
+  };
+  $("#clearSupabase").onclick=()=>{if(!confirm("Disconnect Supabase on this device? Cloud data will not be deleted."))return;localStorage.removeItem("gm_supabase_url");localStorage.removeItem("gm_supabase_anon");location.reload();};
+  $("#toggleSound").onclick=()=>{soundOn=!soundOn;localStorage.setItem("gm_snd",soundOn?"on":"off");show("settingsView");};
+  $("#backupData").onclick=()=>{const data={app:"GYM MASTER",version:"1.2",created_at:new Date().toISOString(),tables:["gyms","plans","members","attendance","payments","notifications"].reduce((o,t)=>(o[t]=DB.get(t),o),{}),gym_name:G.name,staff:JSON.parse(localStorage.getItem("gm_staff")||"[]")};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="gym-master-backup.json";a.click();URL.revokeObjectURL(url);toast("Backup downloaded");};
+  $("#restoreData").onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data.app!=="GYM MASTER"||!data.tables)throw Error("This is not a GYM MASTER backup");if(!confirm("Restore this backup? Existing local prototype data will be replaced."))return;Object.entries(data.tables).forEach(([t,v])=>{if(Array.isArray(v))DB.set(t,v)});if(data.gym_name){G.name=data.gym_name;localStorage.setItem("gm_name",data.gym_name)}if(Array.isArray(data.staff))localStorage.setItem("gm_staff",JSON.stringify(data.staff));toast("Backup restored");show("home");}catch(err){toast("Could not restore: "+err.message)}e.target.value="";};
+}
+
+// ---------- Super Admin ----------
+async function admin() {
+  const { data } = await sb.from("gyms").select("*").order("created_at", { ascending: false });
+  const act = (id, s, l, cls = "") => `<button class="sm ${cls}" data-g="${id}" data-s="${s}">${l}</button>`;
+  $("#view").innerHTML = `<h2>GYM ACCOUNTS</h2>${(data || []).map(g => `<div class="card"><div class="row"><div><b>${esc(g.name)}</b><br><small>${esc(g.owner_email)}</small></div><span class="tag ${g.status === "active" ? "ok" : "bad"}">${g.status}</span></div><div class="row" style="margin-top:8px;justify-content:flex-start;flex-wrap:wrap">
+  ${g.status !== "active" ? act(g.id, "active", g.status === "pending" ? "Approve" : "Activate") : act(g.id, "suspended", "Suspend", "ghost")}${g.status === "pending" ? act(g.id, "rejected", "Reject", "ghost") : ""}</div></div>`).join("") || '<div class="card center">No gyms registered yet.</div>'}`;
+  document.querySelectorAll("[data-g]").forEach(b => b.onclick = async () => {
+    const { error } = await sb.from("gyms").update({ status: b.dataset.s }).eq("id", b.dataset.g);
+    error ? toast(error.message) : (toast("Updated"), admin());
+  });
+}
+
+sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY") { const p = prompt("Enter a new password (min 8 characters)"); if (p && p.length >= 8) sb.auth.updateUser({ password: p }).then(r => toast(r.error ? r.error.message : "Password updated")); } });
+boot();
+</script>
+</body>
+</html>
