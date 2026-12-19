@@ -261,7 +261,8 @@ function money(value){
 }
 
 function dateToday(){
-  return new Date().toISOString().slice(0,10);
+  const now=new Date();
+  return now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
 }
 
 function saveDemo(){
@@ -360,9 +361,16 @@ async function loginOwner(email,password){
     toast(roleError.message||"Account role check failed");
     return;
   }
-  await loadCloudData();
-  showApp();
-  toast("Login successful");
+  try{
+    await loadCloudData();
+    showApp();
+    toast("Login successful");
+  }catch(loadError){
+    await supabase.auth.signOut();
+    currentUser=null;currentRole=null;
+    toast("Cloud data could not be loaded: "+loadError.message);
+    showLogin();
+  }
 }
 
 async function logout(){
@@ -379,31 +387,6 @@ async function resetPassword(email){
   if(!supabase)return toast("Connect Supabase first");
   const {error}=await supabase.auth.resetPasswordForEmail(email);
   toast(error?"Error: "+error.message:"Password reset email sent");
-}
-
-async function loadCloudData(){
-  if(!supabase||!currentUser)return;
-  try{
-    const tables=[
-      ["members","members"],
-      ["attendance","attendance"],
-      ["payments","payments"],
-      ["plans","membership_plans"],
-      ["expenses","expenses"],
-      ["staff","staff"]
-    ];
-    for(const [local,table] of tables){
-      const {data,error}=await supabase.from(table).select("*");
-      if(error){
-        console.warn(table,error.message);
-        continue;
-      }
-      if(Array.isArray(data))window[local]=data;
-    }
-  }catch(e){
-    console.error(e);
-    toast("Unable to load cloud records");
-  }
 }
 
 async function saveRecord(table,record){
@@ -739,7 +722,7 @@ function addMemberPage(id=null){
           <label>Phone number<input name="phone" type="tel" required value="${escapeHTML(m?.phone||"")}"></label>
           <label>Email<input name="email" type="email" value="${escapeHTML(m?.email||"")}"></label>
           <label>Joining date<input name="joining" type="date" value="${escapeHTML(m?.joining||dateToday())}"></label>
-          <label>Membership plan<select name="plan"><option>Monthly</option><option>Quarterly</option><option>Half Yearly</option><option>Yearly</option></select></label>
+          <label>Membership plan<select name="plan"><option value="">No plan</option>${plans.map(p=>`<option value="${escapeHTML(p.name)}" ${m?.plan===p.name?"selected":""}>${escapeHTML(p.name)}</option>`).join("")}</select></label>
           <label>Expiry date<input name="expiry" type="date" value="${escapeHTML(m?.expiry||"")}"></label>
         </div>
         <label>Address<input name="address" value="${escapeHTML(m?.address||"")}"></label>
@@ -884,47 +867,30 @@ function connectionPage(){
 
 // Load records from the existing Supabase schema.
 // Writes are being connected separately; do not treat local edits as cloud-saved yet.
-loadCloudData = async function(){
+async function loadCloudData(){
   if(!supabase||!currentUser)throw new Error("Sign in to load cloud records.");
-  if(currentRole==="super_admin"){
-    members=[];attendance=[];payments=[];plans=[];expenses=[];staff=[];
-    return;
-  }
-  if(currentRole!=="gym_owner"){
-    throw new Error("Staff access needs a gym assignment before cloud loading.");
-  }
-  const {data:gym,error:gymError}=await supabase
-    .from("gyms").select("id,name").eq("owner_id",currentUser.id).maybeSingle();
-  if(gymError)throw gymError;
-  if(!gym)throw new Error("No gym is assigned to this owner account.");
-  state.gymId=gym.id;
-  state.gymName=gym.name||"GYM MASTER";
-  const [m,a,p,pl]=await Promise.all([
-    supabase.from("members").select("*").eq("gym_id",gym.id),
-    supabase.from("attendance").select("*").eq("gym_id",gym.id),
-    supabase.from("payments").select("*").eq("gym_id",gym.id),
-    supabase.from("membership_plans").select("*").eq("gym_id",gym.id)
+  if(currentRole==="super_admin"){members=[];attendance=[];payments=[];plans=[];expenses=[];staff=[];state.gymId=null;return;}
+  if(currentRole!=="gym_owner")throw new Error("Staff access is not enabled until staff accounts are assigned.");
+  const {data:gym,error:gymError}=await supabase.from("gyms").select("id,name").eq("owner_id",currentUser.id).maybeSingle();
+  if(gymError)throw gymError;if(!gym)throw new Error("No gym is assigned to this owner account.");
+  state.gymId=gym.id;state.gymName=gym.name||"GYM MASTER";
+  const [m,a,p,pl,e,st]=await Promise.all([
+    supabase.from("members").select("*").eq("gym_id",gym.id).order("created_at",{ascending:false}),
+    supabase.from("attendance").select("*").eq("gym_id",gym.id).order("attendance_date",{ascending:false}),
+    supabase.from("payments").select("*").eq("gym_id",gym.id).order("payment_date",{ascending:false}),
+    supabase.from("membership_plans").select("*").eq("gym_id",gym.id).order("name"),
+    supabase.from("expenses").select("*").eq("gym_id",gym.id).order("expense_date",{ascending:false}),
+    supabase.from("staff").select("*").eq("gym_id",gym.id).order("created_at",{ascending:false})
   ]);
-  for(const result of [m,a,p,pl])if(result.error)throw result.error;
+  for(const result of [m,a,p,pl,e,st])if(result.error)throw result.error;
   const planRows=pl.data||[];
   plans=planRows.map(x=>({id:x.id,name:x.name,days:x.duration_days,price:Number(x.price||0)}));
-  members=(m.data||[]).map(x=>({
-    id:x.id,name:x.full_name,phone:x.phone||"",email:x.email||"",
-    planId:x.plan_id,plan:planRows.find(y=>y.id===x.plan_id)?.name||"",
-    expiry:x.expiry_date||"",status:x.status||"active",qr_code:x.qr_code
-  }));
-  attendance=(a.data||[]).map(x=>({
-    id:x.id,memberId:x.member_id,date:x.attendance_date,
-    time:x.check_in||"",status:"present",method:x.method
-  }));
-  payments=(p.data||[]).map(x=>({
-    id:x.id,memberId:x.member_id,
-    memberName:members.find(y=>String(y.id)===String(x.member_id))?.name||"Member",
-    amount:Number(x.amount||0),date:x.payment_date,method:"",status:x.status
-  }));
-  // These two modules have no matching tables in the current database schema.
-  expenses=[];staff=[];
-};
+  members=(m.data||[]).map(x=>({id:x.id,name:x.full_name,phone:x.phone||"",email:x.email||"",planId:x.plan_id,plan:planRows.find(y=>y.id===x.plan_id)?.name||"",joining:x.joining_date||"",expiry:x.expiry_date||"",address:x.address||"",notes:x.notes||"",status:x.status||"active",qr_code:x.qr_code}));
+  attendance=(a.data||[]).map(x=>({id:x.id,memberId:x.member_id,name:members.find(y=>String(y.id)===String(x.member_id))?.name||"Member",date:x.attendance_date,time:x.check_in||"",status:"present",method:x.method}));
+  payments=(p.data||[]).map(x=>({id:x.id,memberId:x.member_id,memberName:members.find(y=>String(y.id)===String(x.member_id))?.name||"Member",amount:Number(x.amount||0),date:x.payment_date,method:x.method||"Cash",status:x.status}));
+  expenses=(e.data||[]).map(x=>({id:x.id,description:x.description,amount:Number(x.amount||0),date:x.expense_date}));
+  staff=(st.data||[]).map(x=>({id:x.id,name:x.full_name,phone:x.phone||"",role:x.role||"Staff"}));
+}
 
 // Navigation
 function go(page){
@@ -972,33 +938,18 @@ function go(page){
 }
 
 // Member functions
-function saveMember(event,id){
+async function saveMember(event,id){
   event.preventDefault();
-  const f=event.target;
-  const d=Object.fromEntries(new FormData(f).entries());
-
-  if(!d.name.trim()||!d.phone.trim()){
-    return toast("Enter member name and phone");
-  }
-
-  const existing=id?members.find(m=>String(m.id)===String(id)):null;
-
-  const member={
-    ...existing,
-    id:id||("GM"+Date.now()),
-    ...d,
-    status:d.expiry && d.expiry<dateToday()?"expired":"active"
-  };
-
-  if(existing){
-    members=members.map(m=>String(m.id)===String(id)?member:m);
-  }else{
-    members.push(member);
-  }
-
-  saveDemo();
-  toast(existing?"Member updated":"Member added");
-  go("members");
+  if(currentRole!=="gym_owner"||!state.gymId)return toast("Gym owner cloud session required");
+  const d=Object.fromEntries(new FormData(event.target).entries());
+  if(!d.name?.trim()||!d.phone?.trim())return toast("Enter member name and phone");
+  const selectedPlan=plans.find(p=>p.name===d.plan);
+  const payload={gym_id:state.gymId,full_name:d.name.trim(),phone:d.phone.trim(),email:d.email?.trim()||null,plan_id:selectedPlan?.id||null,joining_date:d.joining||null,expiry_date:d.expiry||null,address:d.address?.trim()||null,notes:d.notes?.trim()||null,status:d.expiry&&d.expiry<dateToday()?"expired":"active"};
+  const result=id
+    ? await supabase.from("members").update(payload).eq("id",id).eq("gym_id",state.gymId).select("*").single()
+    : await supabase.from("members").insert(payload).select("*").single();
+  if(result.error)return toast("Member save failed: "+result.error.message);
+  await loadCloudData();toast(id?"Member updated in cloud":"Member added to cloud");go("members");
 }
 
 function editMember(id){
@@ -1030,66 +981,28 @@ function memberFilter(value){
 }
 
 // Attendance functions
-function recordAttendance(value){
+async function recordAttendance(value){
   const search=String(value||"").trim().toLowerCase();
-
-  const member=members.find(m=>
-    String(m.id).toLowerCase()===search ||
-    String(m.phone||"").toLowerCase()===search
-  );
-
+  const member=members.find(m=>String(m.id).toLowerCase()===search||String(m.phone||"").toLowerCase()===search||String(m.qr_code||"").toLowerCase()===search);
   const result=$("scanResult");
-
-  if(!member){
-    if(result)result.innerHTML='<div class="banner dup">Member not found</div>';
-    return toast("Member not found");
-  }
-
-  if(member.expiry && member.expiry<dateToday()){
-    if(result)result.innerHTML=`<div class="banner dup">Membership expired: ${escapeHTML(member.name)}</div>`;
-    return toast("Membership expired");
-  }
-
-  const already=attendance.some(a=>
-    String(a.memberId)===String(member.id)&&a.date===dateToday()
-  );
-
-  if(already){
-    if(result)result.innerHTML=`<div class="banner dup">${escapeHTML(member.name)} already checked in today</div>`;
-    return toast("Duplicate attendance prevented");
-  }
-
+  if(!member){if(result)result.innerHTML='<div class="banner dup">Member not found</div>';return toast("Member not found");}
+  if(member.status==="paused"||(member.expiry&&member.expiry<dateToday())){if(result)result.innerHTML=`<div class="banner dup">Membership not active: ${escapeHTML(member.name)}</div>`;return toast("Membership is not active");}
+  if(!supabase||!state.gymId)return toast("Cloud connection required");
   const now=new Date();
-
-  attendance.push({
-    id:"AT"+Date.now(),
-    memberId:member.id,
-    name:member.name,
-    date:dateToday(),
-    time:now.toLocaleTimeString("en-IN"),
-    status:"present"
-  });
-
-  saveDemo();
-
-  if(result){
-    result.innerHTML=`<div class="banner">Attendance recorded ✓<br>${escapeHTML(member.name)}</div>`;
+  const {data,error}=await supabase.from("attendance").insert({gym_id:state.gymId,member_id:member.id,attendance_date:dateToday(),check_in:now.toTimeString().slice(0,8),method:"qr"}).select("*").single();
+  if(error){
+    if(error.code==="23505"){if(result)result.innerHTML=`<div class="banner dup">${escapeHTML(member.name)} already checked in today</div>`;return toast("Duplicate attendance prevented across devices");}
+    return toast("Attendance save failed: "+error.message);
   }
-
-  const cam=document.querySelector(".cam");
-  if(cam){
-    cam.classList.remove("flash","flash-o");
-    void cam.offsetWidth;
-    cam.classList.add("flash");
-  }
-
-  toast("Attendance recorded successfully");
-  setTimeout(()=>go("attendance"),1000);
+  attendance.unshift({id:data.id,memberId:member.id,name:member.name,date:data.attendance_date,time:data.check_in,status:"present",method:data.method});
+  if(result)result.innerHTML=`<div class="banner">Attendance recorded ✓<br>${escapeHTML(member.name)}</div>`;
+  const cam=document.querySelector(".cam");if(cam){cam.classList.remove("flash","flash-o");void cam.offsetWidth;cam.classList.add("flash");}
+  toast("Attendance saved to cloud");setTimeout(()=>go("attendance"),1000);
 }
 
 function manualAttendance(){
   const input=$("manualMember");
-  if(!input||!input.value.trim())return toast("Enter member ID or phone");
+  if(!input||!input.value.trim())return toast("Enter member ID, QR code or phone");
   recordAttendance(input.value);
 }
 
@@ -1138,84 +1051,51 @@ async function stopScanner(){
 }
 
 // Payment functions
-function savePayment(event){
+async function savePayment(event){
   event.preventDefault();
-
+  if(currentRole!=="gym_owner"||!state.gymId)return toast("Gym owner cloud session required");
   const d=Object.fromEntries(new FormData(event.target).entries());
   const member=members.find(m=>String(m.id)===String(d.member));
-
   if(!member)return toast("Select a valid member");
-
-  const payment={
-    id:"PAY"+Date.now(),
-    memberId:member.id,
-    memberName:member.name,
-    amount:Number(d.amount),
-    date:d.date,
-    method:d.method
-  };
-
-  if(!payment.amount||payment.amount<=0)return toast("Enter valid amount");
-
-  payments.push(payment);
-  saveDemo();
-
-  toast("Payment recorded");
-  go("payments");
+  const amount=Number(d.amount);if(!Number.isFinite(amount)||amount<=0)return toast("Enter valid amount");
+  const {error}=await supabase.from("payments").insert({gym_id:state.gymId,member_id:member.id,amount,payment_date:new Date(d.date+"T12:00:00").toISOString(),method:d.method||"Cash",status:"paid"});
+  if(error)return toast("Payment save failed: "+error.message);
+  await loadCloudData();toast("Payment saved to cloud");go("payments");
 }
 
 // Membership plans
-function savePlan(event){
+async function savePlan(event){
   event.preventDefault();
-
+  if(currentRole!=="gym_owner"||!state.gymId)return toast("Gym owner cloud session required");
   const d=Object.fromEntries(new FormData(event.target).entries());
-
-  plans.push({
-    id:"PLAN"+Date.now(),
-    name:d.name,
-    days:Number(d.days),
-    price:Number(d.price)
-  });
-
-  saveDemo();
-  toast("Membership plan added");
-  go("plans");
+  const days=Number(d.days),price=Number(d.price);
+  if(!d.name?.trim()||!Number.isInteger(days)||days<1||!Number.isFinite(price)||price<0)return toast("Enter valid plan details");
+  const {error}=await supabase.from("membership_plans").insert({gym_id:state.gymId,name:d.name.trim(),duration_days:days,price});
+  if(error)return toast("Plan save failed: "+error.message);
+  await loadCloudData();toast("Membership plan saved to cloud");go("plans");
 }
 
 // Expenses
-function saveExpense(event){
+async function saveExpense(event){
   event.preventDefault();
-
+  if(currentRole!=="gym_owner"||!state.gymId)return toast("Gym owner cloud session required");
   const d=Object.fromEntries(new FormData(event.target).entries());
-
-  expenses.push({
-    id:"EXP"+Date.now(),
-    description:d.description,
-    amount:Number(d.amount),
-    date:d.date
-  });
-
-  saveDemo();
-  toast("Expense recorded");
-  go("expenses");
+  const amount=Number(d.amount);
+  if(!d.description?.trim()||!Number.isFinite(amount)||amount<=0)return toast("Enter valid expense details");
+  const {error}=await supabase.from("expenses").insert({gym_id:state.gymId,description:d.description.trim(),amount,expense_date:d.date||dateToday()});
+  if(error)return toast("Expense save failed: "+error.message);
+  await loadCloudData();toast("Expense saved to cloud");go("expenses");
 }
 
 // Staff records
-function saveStaff(event){
+async function saveStaff(event){
   event.preventDefault();
-
+  if(currentRole!=="gym_owner"||!state.gymId)return toast("Gym owner cloud session required");
   const d=Object.fromEntries(new FormData(event.target).entries());
-
-  staff.push({
-    id:"STAFF"+Date.now(),
-    name:d.name,
-    phone:d.phone,
-    role:d.role
-  });
-
-  saveDemo();
-  toast("Staff record added");
-  go("staff");
+  if(!d.name?.trim())return toast("Enter staff name");
+  const {error}=await supabase.from("staff").insert({gym_id:state.gymId,full_name:d.name.trim(),phone:d.phone?.trim()||null,role:d.role||"Staff"});
+  if(error)return toast("Staff save failed: "+error.message);
+  await loadCloudData();toast("Staff record saved to cloud");go("staff");
 }
 
 // Export helpers
