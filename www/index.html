@@ -534,16 +534,17 @@ function superGymsPage(){
   $("content").innerHTML=`
     ${setPageTitle("Gym accounts","View gyms and manage individual subscriptions")}
     <div class="card"><h3>Add gym subscription</h3>
-      <p class="muted">The gym owner's Supabase account and gym_owner role must already exist. Account creation by email will be added through a secure server function.</p>
+      <p class="muted">Create the owner's login and gym together. Give the owner their temporary password securely.</p>
       <form onsubmit="window.superAddGym(event)">
         <label>Gym name<input name="name" required></label>
-        <label>Owner User ID (UUID)<input name="owner_id" required placeholder="Supabase Auth user UUID"></label>
+        <label>Owner email<input name="email" type="email" required></label>
+        <label>Temporary password<input name="password" type="password" minlength="8" required></label>
         <label>Phone<input name="phone" type="tel"></label>
         <label>Address<input name="address"></label>
         <label>Custom subscription price (₹)<input name="amount" type="number" min="0" step="0.01" required></label>
         <label>Start date<input name="starts_on" type="date" value="${dateToday()}" required></label>
         <label>Expiry date<input name="expires_on" type="date" required></label>
-        <button style="width:100%;margin-top:12px">Create gym and subscription</button>
+        <button style="width:100%;margin-top:12px">Create owner, gym and subscription</button>
       </form>
     </div>
     <div id="superGymList"><p class="muted">Loading gyms…</p></div>`;
@@ -574,20 +575,31 @@ function renderSuperGymList(){
 async function superAddGym(event){
   event.preventDefault();
   if(currentRole!=="super_admin")return toast("Super Admin access required");
+  if(!supabase)return toast("Connect Supabase first");
   const d=Object.fromEntries(new FormData(event.target).entries());
   if(d.expires_on<d.starts_on)return toast("Expiry date must be on or after start date");
-  const {data:g,error}=await supabase.from("gyms").insert({
-    owner_id:d.owner_id.trim(),name:d.name.trim(),phone:d.phone.trim(),address:d.address.trim()
-  }).select("id").single();
-  if(error)return toast("Gym creation failed: "+error.message);
-  const {error:se}=await supabase.from("gym_subscriptions").insert({
-    gym_id:g.id,amount:Number(d.amount),starts_on:d.starts_on,expires_on:d.expires_on,
-    status:"active",created_by:currentUser.id
+
+  const {data,error}=await supabase.functions.invoke("admin-create-gym",{
+    body:{
+      email:d.email.trim(),
+      password:d.password,
+      gym_name:d.name.trim(),
+      phone:d.phone.trim(),
+      address:d.address.trim(),
+      amount:Number(d.amount),
+      starts_on:d.starts_on,
+      expires_on:d.expires_on
+    }
   });
-  if(se){
-    toast("Gym created, but subscription failed: "+se.message);
-  }else toast("Gym and subscription created");
-  await refreshSuperAdminData();renderSuperGymList();
+
+  if(error)return toast("Owner creation failed: "+error.message);
+  if(data?.error)return toast("Owner creation failed: "+data.error);
+  if(!data?.success)return toast("Unexpected response from owner creation function");
+
+  toast("Owner account, gym and subscription created");
+  event.target.reset();
+  await refreshSuperAdminData();
+  renderSuperGymList();
 }
 
 async function superEditSubscription(gymId){
