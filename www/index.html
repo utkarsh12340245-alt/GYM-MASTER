@@ -882,11 +882,48 @@ function connectionPage(){
    PART 3 — APPLICATION FUNCTIONS
 ===================================== */
 
-// Keep cloud records disabled until database
-// tables and security policies are verified.
+// Load records from the existing Supabase schema.
+// Writes are being connected separately; do not treat local edits as cloud-saved yet.
 loadCloudData = async function(){
-  loadDemo();
-  toast("Local records loaded. Cloud sync pending.");
+  if(!supabase||!currentUser)throw new Error("Sign in to load cloud records.");
+  if(currentRole==="super_admin"){
+    members=[];attendance=[];payments=[];plans=[];expenses=[];staff=[];
+    return;
+  }
+  if(currentRole!=="gym_owner"){
+    throw new Error("Staff access needs a gym assignment before cloud loading.");
+  }
+  const {data:gym,error:gymError}=await supabase
+    .from("gyms").select("id,name").eq("owner_id",currentUser.id).maybeSingle();
+  if(gymError)throw gymError;
+  if(!gym)throw new Error("No gym is assigned to this owner account.");
+  state.gymId=gym.id;
+  state.gymName=gym.name||"GYM MASTER";
+  const [m,a,p,pl]=await Promise.all([
+    supabase.from("members").select("*").eq("gym_id",gym.id),
+    supabase.from("attendance").select("*").eq("gym_id",gym.id),
+    supabase.from("payments").select("*").eq("gym_id",gym.id),
+    supabase.from("membership_plans").select("*").eq("gym_id",gym.id)
+  ]);
+  for(const result of [m,a,p,pl])if(result.error)throw result.error;
+  const planRows=pl.data||[];
+  plans=planRows.map(x=>({id:x.id,name:x.name,days:x.duration_days,price:Number(x.price||0)}));
+  members=(m.data||[]).map(x=>({
+    id:x.id,name:x.full_name,phone:x.phone||"",email:x.email||"",
+    planId:x.plan_id,plan:planRows.find(y=>y.id===x.plan_id)?.name||"",
+    expiry:x.expiry_date||"",status:x.status||"active",qr_code:x.qr_code
+  }));
+  attendance=(a.data||[]).map(x=>({
+    id:x.id,memberId:x.member_id,date:x.attendance_date,
+    time:x.check_in||"",status:"present",method:x.method
+  }));
+  payments=(p.data||[]).map(x=>({
+    id:x.id,memberId:x.member_id,
+    memberName:members.find(y=>String(y.id)===String(x.member_id))?.name||"Member",
+    amount:Number(x.amount||0),date:x.payment_date,method:"",status:x.status
+  }));
+  // These two modules have no matching tables in the current database schema.
+  expenses=[];staff=[];
 };
 
 // Navigation
