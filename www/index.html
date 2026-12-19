@@ -875,7 +875,7 @@ async function loadCloudData(){
   if(gymError)throw gymError;if(!gym)throw new Error("No gym is assigned to this owner account.");
   state.gymId=gym.id;state.gymName=gym.name||"GYM MASTER";
   const [m,a,p,pl,e,st]=await Promise.all([
-    supabase.from("members").select("*").eq("gym_id",gym.id).order("created_at",{ascending:false}),
+    supabase.from("members").select("*").eq("gym_id",gym.id),
     supabase.from("attendance").select("*").eq("gym_id",gym.id).order("attendance_date",{ascending:false}),
     supabase.from("payments").select("*").eq("gym_id",gym.id).order("payment_date",{ascending:false}),
     supabase.from("membership_plans").select("*").eq("gym_id",gym.id).order("name"),
@@ -962,7 +962,7 @@ function editMember(id){
   const form=$("content").querySelector("form");
   if(form){
     const plan=form.elements.plan;
-    if(plan)plan.value=m.plan||"Monthly";
+    if(plan)plan.value=m.plan||"";
   }
 }
 
@@ -981,7 +981,7 @@ function memberFilter(value){
 }
 
 // Attendance functions
-async function recordAttendance(value){
+async function recordAttendance(value,method="qr"){
   const search=String(value||"").trim().toLowerCase();
   const member=members.find(m=>String(m.id).toLowerCase()===search||String(m.phone||"").toLowerCase()===search||String(m.qr_code||"").toLowerCase()===search);
   const result=$("scanResult");
@@ -989,7 +989,7 @@ async function recordAttendance(value){
   if(member.status==="paused"||(member.expiry&&member.expiry<dateToday())){if(result)result.innerHTML=`<div class="banner dup">Membership not active: ${escapeHTML(member.name)}</div>`;return toast("Membership is not active");}
   if(!supabase||!state.gymId)return toast("Cloud connection required");
   const now=new Date();
-  const {data,error}=await supabase.from("attendance").insert({gym_id:state.gymId,member_id:member.id,attendance_date:dateToday(),check_in:now.toTimeString().slice(0,8),method:"qr"}).select("*").single();
+  const {data,error}=await supabase.from("attendance").insert({gym_id:state.gymId,member_id:member.id,attendance_date:dateToday(),check_in:now.toTimeString().slice(0,8),method}).select("*").single();
   if(error){
     if(error.code==="23505"){if(result)result.innerHTML=`<div class="banner dup">${escapeHTML(member.name)} already checked in today</div>`;return toast("Duplicate attendance prevented across devices");}
     return toast("Attendance save failed: "+error.message);
@@ -1003,7 +1003,7 @@ async function recordAttendance(value){
 function manualAttendance(){
   const input=$("manualMember");
   if(!input||!input.value.trim())return toast("Enter member ID, QR code or phone");
-  recordAttendance(input.value);
+  recordAttendance(input.value,"manual");
 }
 
 async function startScanner(){
