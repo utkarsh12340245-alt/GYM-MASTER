@@ -205,7 +205,23 @@ const $ = id => document.getElementById(id);
 
 let supabase = null;
 let currentUser = null;
-let currentRole = "owner";
+let currentRole = null;
+
+async function loadUserRole(){
+  if(!supabase||!currentUser)throw new Error("Please sign in again.");
+  const {data,error}=await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id",currentUser.id)
+    .maybeSingle();
+  if(error)throw error;
+  const allowed=["super_admin","gym_owner","staff"];
+  if(!data||!allowed.includes(data.role)){
+    throw new Error("This account has no valid GYM MASTER role.");
+  }
+  currentRole=data.role;
+  return currentRole;
+}
 let currentPage = "dashboard";
 let members = [];
 let attendance = [];
@@ -335,6 +351,15 @@ async function loginOwner(email,password){
     return;
   }
   currentUser=data.user;
+  try{
+    await loadUserRole();
+  }catch(roleError){
+    await supabase.auth.signOut();
+    currentUser=null;
+    currentRole=null;
+    toast(roleError.message||"Account role check failed");
+    return;
+  }
   await loadCloudData();
   showApp();
   toast("Login successful");
@@ -346,6 +371,7 @@ async function logout(){
     if(error)toast(error.message);
   }
   currentUser=null;
+  currentRole=null;
   showLogin();
 }
 
@@ -1158,9 +1184,19 @@ async function initializeApp(){
   const connected=await connectSupabase();
 
   if(connected&&currentUser){
-    await loadCloudData();
-    showApp();
+    try{
+      await loadUserRole();
+      await loadCloudData();
+      showApp();
+    }catch(roleError){
+      await supabase.auth.signOut();
+      currentUser=null;
+      currentRole=null;
+      showLogin();
+      toast(roleError.message||"Account role check failed");
+    }
   }else{
+    currentRole=null;
     showLogin();
   }
 
