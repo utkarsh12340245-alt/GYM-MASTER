@@ -469,23 +469,184 @@ function showLogin(){
 }
 
 function showApp(){
+  const admin=currentRole==="super_admin";
+  if(admin)currentPage="superAdmin";
   $("app").innerHTML=`
     <header class="top">
       <div class="logo2">GYM <b>MASTER</b></div>
       <div class="hbtns">
-        <button class="icon-btn" onclick="window.appSettings()">⚙</button>
+        <span class="tag">${admin?"SUPER ADMIN":"GYM OWNER"}</span>
+        ${admin?"":'<button class="icon-btn" onclick="window.appSettings()">⚙</button>'}
         <button class="icon-btn" onclick="window.appLogout()">↪</button>
       </div>
     </header>
     <main id="content"></main>
     <nav id="mainNav">
-      <button onclick="window.go('dashboard')" data-page="dashboard">▦<small>Home</small></button>
-      <button onclick="window.go('members')" data-page="members">♙<small>Members</small></button>
-      <button onclick="window.go('attendance')" data-page="attendance">▣<small>Attend</small></button>
-      <button onclick="window.go('payments')" data-page="payments">₹<small>Payments</small></button>
-      <button onclick="window.go('more')" data-page="more">•••<small>More</small></button>
+      ${admin
+        ? '<button onclick="window.go(\'superAdmin\')" data-page="superAdmin">▦<small>Overview</small></button><button onclick="window.go(\'superGyms\')" data-page="superGyms">♙<small>Gyms</small></button><button onclick="window.go(\'superPayments\')" data-page="superPayments">₹<small>Payments</small></button>'
+        : '<button onclick="window.go(\'dashboard\')" data-page="dashboard">▦<small>Home</small></button><button onclick="window.go(\'members\')" data-page="members">♙<small>Members</small></button><button onclick="window.go(\'attendance\')" data-page="attendance">▣<small>Attend</small></button><button onclick="window.go(\'payments\')" data-page="payments">₹<small>Payments</small></button><button onclick="window.go(\'more\')" data-page="more">•••<small>More</small></button>'}
     </nav>`;
   go(currentPage);
+}
+
+let superAdminGyms=[];
+let superAdminPayments=[];
+
+async function refreshSuperAdminData(){
+  if(currentRole!=="super_admin"||!supabase)return;
+  const [g,s,p]=await Promise.all([
+    supabase.from("gyms").select("id,owner_id,name,phone,address,created_at").order("created_at",{ascending:false}),
+    supabase.from("gym_subscriptions").select("*"),
+    supabase.from("gym_subscription_payments").select("*").order("paid_on",{ascending:false})
+  ]);
+  if(g.error)throw g.error;
+  if(s.error)throw s.error;
+  if(p.error)throw p.error;
+  superAdminGyms=g.data||[];
+  const subs=s.data||[];
+  superAdminGyms=superAdminGyms.map(gym=>({...gym,subscription:subs.find(x=>x.gym_id===gym.id)||null}));
+  superAdminPayments=p.data||[];
+}
+
+function superAdminPage(){
+  $("content").innerHTML=`
+    ${setPageTitle("Super Admin","Platform overview and gym subscriptions")}
+    <div class="report-grid">
+      <div class="report-card"><small>Total gyms</small><b id="saGymCount">—</b></div>
+      <div class="report-card"><small>Active subscriptions</small><b id="saActiveCount">—</b></div>
+      <div class="report-card"><small>Suspended / expired</small><b id="saInactiveCount">—</b></div>
+    </div>
+    <div class="card"><h3>Platform controls</h3>
+      <p class="muted">Manage gym subscriptions, custom prices and manual payments.</p>
+      <button style="width:100%;margin-top:10px" onclick="window.go('superGyms')">Manage gyms</button>
+      <button class="ghost" style="width:100%;margin-top:10px" onclick="window.go('superPayments')">Payment records</button>
+    </div>
+    <p class="muted">Loading platform data…</p>`;
+  refreshSuperAdminData().then(()=>{
+    $("saGymCount").textContent=superAdminGyms.length;
+    $("saActiveCount").textContent=superAdminGyms.filter(g=>g.subscription?.status==="active"&&g.subscription.expires_on>=dateToday()).length;
+    $("saInactiveCount").textContent=superAdminGyms.filter(g=>!g.subscription||g.subscription.status!=="active"||g.subscription.expires_on<dateToday()).length;
+  }).catch(e=>toast("Platform data error: "+e.message));
+  return "";
+}
+
+function superGymsPage(){
+  $("content").innerHTML=`
+    ${setPageTitle("Gym accounts","View gyms and manage individual subscriptions")}
+    <div class="card"><h3>Add gym subscription</h3>
+      <p class="muted">The gym owner's Supabase account and gym_owner role must already exist. Account creation by email will be added through a secure server function.</p>
+      <form onsubmit="window.superAddGym(event)">
+        <label>Gym name<input name="name" required></label>
+        <label>Owner User ID (UUID)<input name="owner_id" required placeholder="Supabase Auth user UUID"></label>
+        <label>Phone<input name="phone" type="tel"></label>
+        <label>Address<input name="address"></label>
+        <label>Custom subscription price (₹)<input name="amount" type="number" min="0" step="0.01" required></label>
+        <label>Start date<input name="starts_on" type="date" value="${dateToday()}" required></label>
+        <label>Expiry date<input name="expires_on" type="date" required></label>
+        <button style="width:100%;margin-top:12px">Create gym and subscription</button>
+      </form>
+    </div>
+    <div id="superGymList"><p class="muted">Loading gyms…</p></div>`;
+  refreshSuperAdminData().then(renderSuperGymList).catch(e=>toast("Unable to load gyms: "+e.message));
+  return "";
+}
+
+function renderSuperGymList(){
+  const el=$("superGymList");if(!el)return;
+  el.innerHTML=superAdminGyms.map(g=>{
+    const s=g.subscription;
+    const expired=s&&s.expires_on<dateToday();
+    const status=!s?"No subscription":expired?"Expired":s.status;
+    return `<div class="card">
+      <div class="row"><b>${escapeHTML(g.name)}</b><span class="tag ${status==="active"?"ok":"bad"}">${escapeHTML(status)}</span></div>
+      <p class="muted" style="margin:8px 0">Owner ID: ${escapeHTML(g.owner_id)}</p>
+      <p class="muted">Phone: ${escapeHTML(g.phone||"—")}</p>
+      <p style="margin-top:8px">Price: <b>${s?money(s.amount):"Not set"}</b></p>
+      <p class="muted">Period: ${s?escapeHTML(s.starts_on)+" to "+escapeHTML(s.expires_on):"—"}</p>
+      <div class="hbtns" style="margin-top:12px;flex-wrap:wrap">
+        <button class="sm" onclick="window.superEditSubscription('${g.id}')">${s?"Edit subscription":"Set subscription"}</button>
+        ${s?'<button class="sm ghost" onclick="window.superToggleSubscription(\''+g.id+'\',\''+(s.status==="suspended"?"active":"suspended")+'\')">'+(s.status==="suspended"?"Reactivate":"Suspend")+'</button>':""}
+      </div>
+    </div>`;
+  }).join("")||'<div class="empty-state">No gyms found yet.</div>';
+}
+
+async function superAddGym(event){
+  event.preventDefault();
+  if(currentRole!=="super_admin")return toast("Super Admin access required");
+  const d=Object.fromEntries(new FormData(event.target).entries());
+  if(d.expires_on<d.starts_on)return toast("Expiry date must be on or after start date");
+  const {data:g,error}=await supabase.from("gyms").insert({
+    owner_id:d.owner_id.trim(),name:d.name.trim(),phone:d.phone.trim(),address:d.address.trim()
+  }).select("id").single();
+  if(error)return toast("Gym creation failed: "+error.message);
+  const {error:se}=await supabase.from("gym_subscriptions").insert({
+    gym_id:g.id,amount:Number(d.amount),starts_on:d.starts_on,expires_on:d.expires_on,
+    status:"active",created_by:currentUser.id
+  });
+  if(se){
+    toast("Gym created, but subscription failed: "+se.message);
+  }else toast("Gym and subscription created");
+  await refreshSuperAdminData();renderSuperGymList();
+}
+
+async function superEditSubscription(gymId){
+  const g=superAdminGyms.find(x=>x.id===gymId);if(!g)return;
+  const s=g.subscription;
+  const amount=prompt("Set subscription price (₹):",s?.amount??"");
+  if(amount===null)return;
+  const starts=prompt("Start date (YYYY-MM-DD):",s?.starts_on||dateToday());
+  if(starts===null)return;
+  const expires=prompt("Expiry date (YYYY-MM-DD):",s?.expires_on||dateToday());
+  if(expires===null)return;
+  if(!Number.isFinite(Number(amount))||Number(amount)<0||expires<starts)return toast("Check price and dates");
+  const payload={gym_id:gymId,amount:Number(amount),starts_on:starts,expires_on:expires,status:"active",created_by:currentUser.id};
+  const {error}=await supabase.from("gym_subscriptions").upsert(payload,{onConflict:"gym_id"});
+  if(error)return toast("Subscription save failed: "+error.message);
+  await refreshSuperAdminData();renderSuperGymList();toast("Subscription updated");
+}
+
+async function superToggleSubscription(gymId,status){
+  if(currentRole!=="super_admin")return toast("Super Admin access required");
+  const {error}=await supabase.from("gym_subscriptions").update({status}).eq("gym_id",gymId);
+  if(error)return toast("Status update failed: "+error.message);
+  await refreshSuperAdminData();renderSuperGymList();toast("Subscription "+status);
+}
+
+function superPaymentsPage(){
+  $("content").innerHTML=`
+    ${setPageTitle("Platform payments","Record manual subscription payments")}
+    <div class="card"><form onsubmit="window.superRecordPayment(event)">
+      <label>Gym<select name="gym_id" required><option value="">Select gym</option>${superAdminGyms.map(g=>'<option value="'+g.id+'">'+escapeHTML(g.name)+'</option>').join("")}</select></label>
+      <label>Amount (₹)<input name="amount" type="number" min="1" step="0.01" required></label>
+      <label>Paid on<input name="paid_on" type="date" value="${dateToday()}" required></label>
+      <label>Method<select name="method"><option>Cash</option><option>UPI</option><option>Bank transfer</option><option>Card</option></select></label>
+      <label>Reference<input name="reference"></label>
+      <button style="width:100%;margin-top:12px">Record payment</button>
+    </form></div>
+    <div id="superPaymentList"></div>`;
+  refreshSuperAdminData().then(renderSuperPaymentList).catch(e=>toast("Unable to load payments: "+e.message));
+  return "";
+}
+
+function renderSuperPaymentList(){
+  const el=$("superPaymentList");if(!el)return;
+  el.innerHTML=superAdminPayments.map(p=>{
+    const gym=superAdminGyms.find(g=>g.id===p.gym_id);
+    return `<div class="list-card"><div><b>${money(p.amount)}</b><small>${escapeHTML(gym?.name||"Gym")} · ${escapeHTML(p.paid_on)} · ${escapeHTML(p.method)}</small></div></div>`;
+  }).join("")||'<div class="empty-state">No platform payments recorded.</div>';
+}
+
+async function superRecordPayment(event){
+  event.preventDefault();
+  if(currentRole!=="super_admin")return toast("Super Admin access required");
+  const d=Object.fromEntries(new FormData(event.target).entries());
+  const {error}=await supabase.from("gym_subscription_payments").insert({
+    gym_id:d.gym_id,amount:Number(d.amount),paid_on:d.paid_on,method:d.method,
+    reference:d.reference,recorded_by:currentUser.id
+  });
+  if(error)return toast("Payment save failed: "+error.message);
+  await refreshSuperAdminData();renderSuperPaymentList();toast("Manual payment recorded");
 }
 
 function setPageTitle(title,subtitle=""){
@@ -719,7 +880,12 @@ function go(page){
   if(scannerRunning && page!=="attendance") stopScanner();
   currentPage=page;
 
+  if(currentRole==="super_admin"&&!["superAdmin","superGyms","superPayments"].includes(page))page="superAdmin";
+  if(currentRole!=="super_admin"&&["superAdmin","superGyms","superPayments"].includes(page))page="dashboard";
   const pages={
+    superAdmin:superAdminPage,
+    superGyms:superGymsPage,
+    superPayments:superPaymentsPage,
     dashboard:dashboardPage,
     members:membersPage,
     addMember:()=>addMemberPage(),
@@ -1158,6 +1324,10 @@ window.appSettings=function(){
 
 // Expose application functions
 window.go=go;
+window.superAddGym=superAddGym;
+window.superEditSubscription=superEditSubscription;
+window.superToggleSubscription=superToggleSubscription;
+window.superRecordPayment=superRecordPayment;
 window.saveMember=saveMember;
 window.editMember=editMember;
 window.memberSearch=memberSearch;
