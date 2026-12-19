@@ -631,6 +631,8 @@ function superPaymentsPage(){
 
 function renderSuperPaymentList(){
   const el=$("superPaymentList");if(!el)return;
+  const select=$("content")?.querySelector('select[name="gym_id"]');
+  if(select)select.innerHTML='<option value="">Select gym</option>'+superAdminGyms.map(g=>'<option value="'+g.id+'">'+escapeHTML(g.name)+'</option>').join("");
   el.innerHTML=superAdminPayments.map(p=>{
     const gym=superAdminGyms.find(g=>g.id===p.gym_id);
     return `<div class="list-card"><div><b>${money(p.amount)}</b><small>${escapeHTML(gym?.name||"Gym")} · ${escapeHTML(p.paid_on)} · ${escapeHTML(p.method)}</small></div></div>`;
@@ -900,6 +902,13 @@ function go(page){
     connection:connectionPage
   };
 
+  if(["superAdmin","superGyms","superPayments"].includes(page)){
+    pages[page]();
+    document.querySelectorAll("#mainNav button").forEach(btn=>{
+      btn.classList.toggle("on",btn.dataset.page===page);
+    });
+    return;
+  }
   const render=pages[page]||dashboardPage;
   $("content").innerHTML=render();
 
